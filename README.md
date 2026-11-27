@@ -78,3 +78,7 @@ src/glaucoma/, src/sim/   optic nerve head, pressure flow, vision simulation
 src/data/                 fictional patient, live exam store, answers, AI modes and rules, sharing, translations
 src/ui/                   controls, provenance labels, tour, panels
 ```
+
+## Updating the live site
+
+Every push to `main` on GitHub redeploys apocritix.com automatically through Vercel.
