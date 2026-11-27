@@ -12,6 +12,7 @@ import Tour, { type TourStep } from "./ui/Tour";
 import AnimatedLogo from "./ui/AnimatedLogo";
 import ListenButton from "./ui/ListenButton";
 import JumpMenu from "./ui/JumpMenu";
+import Intro from "./ui/Intro";
 import { stopAll } from "./data/speech";
 
 const Viewer = lazy(() => import("./eye/Viewer"));
@@ -94,25 +95,28 @@ export default function App() {
   const [tour, setTour] = useState<number | null>(null);
   const tourRef = useRef<number | null>(null);
   const exam = useExam();
-  // Short "system start" intro on the first visit of a session. Never blocks clicks.
+  // Opening intro with a Begin button: once per browser tab, only when arriving on the
+  // website itself (never on a patient's shared link or a link straight into the app).
   const [boot, setBoot] = useState(() => {
     try {
-      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
-      return !sessionStorage.getItem("ee-booted");
+      if (parseShareHash(location.hash)) return false;
+      if (readScreen() !== "home") return false;
+      return !sessionStorage.getItem("apx-intro") && !sessionStorage.getItem("ee-booted");
     } catch {
       return true;
     }
   });
-  useEffect(() => {
-    if (!boot) return;
+  const [revealing, setRevealing] = useState(false);
+  const endIntro = useCallback(() => {
     try {
-      sessionStorage.setItem("ee-booted", "1");
+      sessionStorage.setItem("apx-intro", "1");
     } catch {
-      /* storage blocked: intro just plays again next time */
+      /* storage blocked: intro shows again next time */
     }
-    const id = setTimeout(() => setBoot(false), 2300);
-    return () => clearTimeout(id);
-  }, [boot]);
+    setRevealing(true);
+    setBoot(false);
+    setTimeout(() => setRevealing(false), 1200);
+  }, []);
   const [tourAuto, setTourAuto] = useState(true);
 
   const select = useCallback((id: StructureId | null) => {
@@ -174,6 +178,34 @@ export default function App() {
 
   // any reading stops when you move to another screen
   useEffect(() => stopAll(), [screen]);
+
+  // new screens glide in
+  const [switching, setSwitching] = useState(false);
+  const firstScreen = useRef(true);
+  useEffect(() => {
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      return;
+    }
+    setSwitching(true);
+    const t = setTimeout(() => setSwitching(false), 600);
+    return () => clearTimeout(t);
+  }, [screen]);
+
+  // a soft light follows the mouse on the website (desktop only)
+  useEffect(() => {
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
+        document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
 
   // Ctrl/⌘ + K or "/" opens the jump menu
   useEffect(() => {
@@ -238,6 +270,8 @@ export default function App() {
       const j = document.getElementById("sec-journey")?.getBoundingClientRect();
       const overJourney = !!j && j.top < window.innerHeight && j.bottom > window.innerHeight - 90;
       setShowTop(y > window.innerHeight * 1.2 && !overJourney);
+      const max = Math.max(1, (site && site.scrollHeight > site.clientHeight + 5 ? site.scrollHeight - site.clientHeight : document.documentElement.scrollHeight - window.innerHeight));
+      document.documentElement.style.setProperty("--scrollp", String(Math.min(1, y / max)));
       if (y < window.innerHeight * 0.5) setActiveSec(null);
     };
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
@@ -429,18 +463,8 @@ export default function App() {
 
   return (
     <ExplorerContext.Provider value={state}>
-      <div className={`app${patientMode ? " app--patient" : ""}${screen === "home" ? " app--home" : ""}${tour !== null ? " app--touring" : ""}`}>
-        {boot && (
-          <div className="boot" aria-hidden="true">
-            <AnimatedLogo className="alogo--boot" tilt={false} label={APP_NAME} />
-            <ol className="boot__log">
-              <li>Loading 3D eye model</li>
-              <li>Mapping optic nerve</li>
-              <li>Linking exam findings</li>
-              <li className="boot__ok">Ready</li>
-            </ol>
-          </div>
-        )}
+      <div className={`app${patientMode ? " app--patient" : ""}${screen === "home" ? " app--home" : ""}${tour !== null ? " app--touring" : ""}${boot ? " app--intro" : ""}${revealing ? " app--reveal" : ""}`}>
+        {boot && <Intro onDone={endIntro} />}
         <a className="skip" href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>
           Skip to content
         </a>
@@ -553,7 +577,13 @@ export default function App() {
             </svg>
           </button>
         )}
-        <main className="main" id="main-content" tabIndex={-1}>
+        {screen === "home" && (
+          <>
+            <div className="scrollline" aria-hidden="true" />
+            <div className="cursorglow" aria-hidden="true" />
+          </>
+        )}
+        <main className={`main${switching ? " main--switch" : ""}`} id="main-content" tabIndex={-1}>
           {patientMode && (
             <div className="pbar" role="region" aria-label="Patient preview">
               <span className="pbar__tag">{shared ? "Shared take-home" : "Patient preview"}</span>

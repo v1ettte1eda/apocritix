@@ -35,6 +35,7 @@ import {
 } from "./geometry";
 import {
   makeIrisTexture,
+  reliefFrom,
   makeMaculaTexture,
   makeNerveEndTexture,
   makeNerveSheathTexture,
@@ -303,15 +304,16 @@ function useDiscTexture(cdr: number) {
 
 export default function EyeModel() {
   const { cdr } = useExplorer();
-  const tex = useMemo(
-    () => ({
-      iris: makeIrisTexture(PUPIL_R / IRIS_OUTER_R),
+  const tex = useMemo(() => {
+    const iris = makeIrisTexture(PUPIL_R / IRIS_OUTER_R);
+    return {
+      iris,
+      irisRelief: reliefFrom(iris),
       sclera: makeScleraTexture(),
       retina: makeRetinaTexture(),
       macula: makeMaculaTexture(),
-    }),
-    [],
-  );
+    };
+  }, []);
   const discTex = useDiscTexture(cdr);
   const irisGeo = useIrisGeometry();
   const discPatch = useFundusPatch(DISC_DIR, DISC_RADIUS * 4, FUNDUS_R);
@@ -381,7 +383,7 @@ export default function EyeModel() {
       <Part id="iris">
         <PupilShade />
         <mesh position={[0, 0, IRIS_Z]} geometry={irisGeo}>
-          <meshStandardMaterial map={tex.iris} roughness={0.55} side={THREE.DoubleSide} {...clip} />
+          <meshStandardMaterial map={tex.iris} bumpMap={tex.irisRelief} bumpScale={1.6} roughness={0.5} side={THREE.DoubleSide} {...clip} />
         </mesh>
       </Part>
 

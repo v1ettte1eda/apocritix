@@ -6,13 +6,32 @@ import EyeModel from "./EyeModel";
 import { setCutAmount } from "./geometry";
 import { Dust, Finish, HoloPlatform } from "../fx/Holo";
 
-/** Slowly orbiting cutaway eye for the website hero. Not interactive. */
+// Pointer position across the window, -1…1 (desktop only; touch screens keep the slow orbit).
+const pointer = { x: 0, y: 0 };
+if (typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) {
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+    },
+    { passive: true },
+  );
+}
+
+/** Slowly orbiting cutaway eye for the website hero; it leans gently toward the mouse. */
 function Orbit() {
   const t = useRef(0);
+  const p = useRef({ x: 0, y: 0 });
   useFrame(({ camera }, dt) => {
     t.current += dt * 0.12;
-    const a = -0.95 + Math.sin(t.current) * 0.35;
-    camera.position.set(Math.sin(a) * 5.6, 1.6 + Math.sin(t.current * 0.7) * 0.25, Math.cos(a) * 5.6);
+    // ease toward the pointer so the motion feels weighty, never twitchy
+    const k = Math.min(1, dt * 2.5);
+    p.current.x += (pointer.x - p.current.x) * k;
+    p.current.y += (pointer.y - p.current.y) * k;
+    const a = -0.95 + Math.sin(t.current) * 0.35 + p.current.x * 0.28;
+    const h = 1.6 + Math.sin(t.current * 0.7) * 0.25 - p.current.y * 0.55;
+    camera.position.set(Math.sin(a) * 5.6, h, Math.cos(a) * 5.6);
     camera.lookAt(0, -0.15, 0);
     setCutAmount(1);
   });

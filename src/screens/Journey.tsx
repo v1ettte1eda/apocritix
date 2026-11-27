@@ -60,7 +60,7 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
 
   // stop "play all" if the visitor stops the audio or starts another reading
   useEffect(() => {
-    if (autoRef.current && now !== null && !now.startsWith("journey-")) {
+    if (autoRef.current && now !== null && !/^journey-\d$/.test(now)) {
       autoRef.current = false;
       setAuto(false);
     }
@@ -78,7 +78,7 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
     for (let i = step; i < chapters.length; i++) {
       if (!autoRef.current) return;
       goTo(i);
-      await play(`journey-all-${i}`, `${chapters[i].title} ${chapters[i].text}`);
+      await play(`journey-${i}`, `${chapters[i].title} ${chapters[i].text}`);
       if (!autoRef.current) return;
       await new Promise((r) => setTimeout(r, 450));
     }

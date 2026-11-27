@@ -28,92 +28,139 @@ function finish(c: HTMLCanvasElement) {
  * a dark pupillary ruff and a soft dark rim.
  */
 export function makeIrisTexture(innerFrac: number) {
-  const S = 1024;
+  const S = 2048;
+  const k = S / 1024;
   const [c, g] = canvas(S);
   const cx = S / 2;
   const R = S / 2;
   const r0 = R * innerFrac;
   const rand = rng(7);
+  const at = (a: number, r: number) => [cx + Math.cos(a) * r, cx + Math.sin(a) * r] as const;
 
+  // Base: deep navy at the pupil, clear blue through the middle, violet-navy at the rim
   const base = g.createRadialGradient(cx, cx, r0, cx, cx, R);
-  base.addColorStop(0, "#14223b");
-  base.addColorStop(0.18, "#2c5a7e");
-  base.addColorStop(0.45, "#4f93bd");
-  base.addColorStop(0.72, "#3d6fa8");
-  base.addColorStop(0.9, "#3a3f8c");
-  base.addColorStop(1, "#11132e");
+  base.addColorStop(0, "#13203a");
+  base.addColorStop(0.14, "#2a5578");
+  base.addColorStop(0.4, "#5199c4");
+  base.addColorStop(0.62, "#4c8ec0");
+  base.addColorStop(0.8, "#3b62a6");
+  base.addColorStop(0.92, "#343a86");
+  base.addColorStop(1, "#0d0f2a");
   g.fillStyle = base;
   g.beginPath();
   g.arc(cx, cx, R, 0, Math.PI * 2);
   g.fill();
 
-  // Radial stroma fibers: pale cyan strands over darker navy furrows
-  for (let i = 0; i < 1400; i++) {
+  // Soft angular color variation (real irises are never uniform)
+  for (let i = 0; i < 26; i++) {
     const a = rand() * Math.PI * 2;
-    const wob = (rand() - 0.5) * 0.07;
-    const start = r0 + rand() * 18;
-    const end = R * (0.72 + rand() * 0.24);
-    const light = rand() > 0.45;
-    g.strokeStyle = light ? `rgba(168,224,255,${0.06 + rand() * 0.16})` : `rgba(8,16,38,${0.1 + rand() * 0.22})`;
-    g.lineWidth = 0.5 + rand() * 1.6;
+    const w = 0.12 + rand() * 0.25;
+    const grd = g.createRadialGradient(...at(a, R * 0.55), 0, ...at(a, R * 0.55), R * 0.45);
+    grd.addColorStop(0, rand() > 0.5 ? `rgba(140,205,240,${0.08 + rand() * 0.1})` : `rgba(20,40,90,${0.1 + rand() * 0.12})`);
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grd;
     g.beginPath();
-    g.moveTo(cx + Math.cos(a) * start, cx + Math.sin(a) * start);
-    g.quadraticCurveTo(
-      cx + Math.cos(a + wob) * (start + end) * 0.5,
-      cx + Math.sin(a + wob) * (start + end) * 0.5,
-      cx + Math.cos(a + wob * 2) * end,
-      cx + Math.sin(a + wob * 2) * end,
-    );
-    g.stroke();
+    g.moveTo(cx, cx);
+    g.arc(cx, cx, R, a - w, a + w);
+    g.closePath();
+    g.fill();
   }
 
-  // Inner ring of the iris: slightly warmer and lighter, as in real blue eyes
-  const inner = g.createRadialGradient(cx, cx, r0, cx, cx, r0 + (R - r0) * 0.38);
-  inner.addColorStop(0, "rgba(120,150,170,0.35)");
-  inner.addColorStop(1, "rgba(120,150,170,0)");
+  // Radial stroma: two layers of fibers, fine pale strands over darker furrows
+  for (let layer = 0; layer < 2; layer++) {
+    const n = layer === 0 ? 2600 : 1400;
+    for (let i = 0; i < n; i++) {
+      const a = rand() * Math.PI * 2;
+      const wob = (rand() - 0.5) * 0.06;
+      const start = r0 + rand() * 30 * k;
+      const end = R * (0.7 + rand() * 0.26);
+      const light = layer === 1 ? true : rand() > 0.55;
+      g.strokeStyle = light ? `rgba(${170 + rand() * 50},${220 + rand() * 30},255,${0.05 + rand() * 0.14})` : `rgba(6,14,36,${0.1 + rand() * 0.2})`;
+      g.lineWidth = (0.4 + rand() * (layer === 1 ? 0.9 : 1.6)) * k;
+      g.beginPath();
+      g.moveTo(...at(a, start));
+      g.bezierCurveTo(...at(a + wob, start + (end - start) * 0.33), ...at(a - wob, start + (end - start) * 0.66), ...at(a + wob * 1.5, end));
+      g.stroke();
+    }
+  }
+
+  // Pupillary zone: a lighter, slightly warmer ring around the pupil (common in blue eyes)
+  const inner = g.createRadialGradient(cx, cx, r0, cx, cx, r0 + (R - r0) * 0.36);
+  inner.addColorStop(0, "rgba(150,170,180,0.42)");
+  inner.addColorStop(0.7, "rgba(150,170,180,0.12)");
+  inner.addColorStop(1, "rgba(150,170,180,0)");
   g.fillStyle = inner;
   g.beginPath();
   g.arc(cx, cx, R, 0, Math.PI * 2);
   g.fill();
 
-  // Collarette: a soft, wavy lighter ring about a third of the way out
-  g.strokeStyle = "rgba(190,226,245,0.32)";
-  g.lineWidth = 4;
-  g.beginPath();
-  for (let i = 0; i <= 240; i++) {
-    const a = (i / 240) * Math.PI * 2;
-    const rr = r0 + (R - r0) * 0.32 + Math.sin(a * 23) * 6 + Math.sin(a * 7) * 4;
-    const x = cx + Math.cos(a) * rr;
-    const y = cx + Math.sin(a) * rr;
-    if (i === 0) g.moveTo(x, y);
-    else g.lineTo(x, y);
-  }
-  g.stroke();
-
-  // Crypts
-  for (let i = 0; i < 70; i++) {
-    const a = rand() * Math.PI * 2;
-    const rr = r0 + (R - r0) * (0.36 + rand() * 0.42);
-    g.fillStyle = `rgba(6,12,30,${0.18 + rand() * 0.25})`;
+  // Collarette: the wavy ridge between the two zones
+  for (const [w, col] of [
+    [7 * k, "rgba(10,20,40,0.35)"],
+    [3.5 * k, "rgba(200,232,248,0.42)"],
+  ] as const) {
+    g.strokeStyle = col;
+    g.lineWidth = w;
     g.beginPath();
-    g.ellipse(cx + Math.cos(a) * rr, cx + Math.sin(a) * rr, 4 + rand() * 9, 2 + rand() * 4, a, 0, Math.PI * 2);
-    g.fill();
+    for (let i = 0; i <= 360; i++) {
+      const a = (i / 360) * Math.PI * 2;
+      const rr = r0 + (R - r0) * 0.33 + (Math.sin(a * 23) * 6 + Math.sin(a * 7) * 4 + Math.sin(a * 41) * 2) * k;
+      const [x, y] = at(a, rr);
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke();
   }
 
-  // Dark limbal ring at the outer edge (gives the eye depth)
-  const limbal = g.createRadialGradient(cx, cx, R * 0.86, cx, cx, R);
-  limbal.addColorStop(0, "rgba(10,10,36,0)");
-  limbal.addColorStop(1, "rgba(10,10,36,0.85)");
+  // Crypts: small dark pits with a bright lip
+  for (let i = 0; i < 110; i++) {
+    const a = rand() * Math.PI * 2;
+    const rr = r0 + (R - r0) * (0.3 + rand() * 0.5);
+    const [x, y] = at(a, rr);
+    const ex = (4 + rand() * 10) * k;
+    const ey = (2 + rand() * 4) * k;
+    g.fillStyle = `rgba(4,10,28,${0.22 + rand() * 0.3})`;
+    g.beginPath();
+    g.ellipse(x, y, ex, ey, a + Math.PI / 2, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = `rgba(190,230,250,${0.08 + rand() * 0.12})`;
+    g.lineWidth = 1 * k;
+    g.stroke();
+  }
+
+  // Contraction furrows: faint broken rings in the outer iris
+  for (let ring = 0; ring < 4; ring++) {
+    const rr = r0 + (R - r0) * (0.62 + ring * 0.08);
+    g.strokeStyle = `rgba(8,16,44,${0.18 + rand() * 0.1})`;
+    g.lineWidth = 2 * k;
+    for (let seg = 0; seg < 7; seg++) {
+      const a0 = rand() * Math.PI * 2;
+      g.beginPath();
+      g.arc(cx, cx, rr + (rand() - 0.5) * 10 * k, a0, a0 + 0.4 + rand() * 0.8);
+      g.stroke();
+    }
+  }
+
+  // Dark limbal ring gives the eye depth
+  const limbal = g.createRadialGradient(cx, cx, R * 0.84, cx, cx, R);
+  limbal.addColorStop(0, "rgba(8,8,32,0)");
+  limbal.addColorStop(0.7, "rgba(8,8,32,0.55)");
+  limbal.addColorStop(1, "rgba(6,6,24,0.92)");
   g.fillStyle = limbal;
   g.beginPath();
   g.arc(cx, cx, R, 0, Math.PI * 2);
   g.fill();
 
-  // Pupillary ruff
-  g.strokeStyle = "#050812";
-  g.lineWidth = 10;
+  // Pupillary ruff: the dark, slightly frilled pupil edge
+  g.strokeStyle = "#040710";
+  g.lineWidth = 9 * k;
   g.beginPath();
-  g.arc(cx, cx, r0 + 4, 0, Math.PI * 2);
+  for (let i = 0; i <= 240; i++) {
+    const a = (i / 240) * Math.PI * 2;
+    const [x, y] = at(a, r0 + (4 + Math.sin(a * 60) * 1.2) * k);
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
   g.stroke();
   return finish(c);
 }
@@ -272,4 +319,18 @@ export function makeNerveEndTexture() {
   g.arc(140, 132, 8, 0, Math.PI * 2);
   g.fill();
   return finish(c);
+}
+
+/** A height map from any texture's canvas: light = raised. Used for iris relief. */
+export function reliefFrom(tex: THREE.CanvasTexture) {
+  const src = tex.image as HTMLCanvasElement;
+  const c = document.createElement("canvas");
+  c.width = src.width;
+  c.height = src.height;
+  const g = c.getContext("2d")!;
+  g.filter = "grayscale(1) contrast(1.6)";
+  g.drawImage(src, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
+  return t;
 }
