@@ -71,7 +71,8 @@ function useReveal(root: React.RefObject<HTMLDivElement | null>) {
     if (!el) return;
     const items = Array.from(el.querySelectorAll<HTMLElement>("[data-reveal]"));
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || typeof IntersectionObserver === "undefined") {
+    const touch = window.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
+    if (reduce || touch || typeof IntersectionObserver === "undefined") {
       items.forEach((i) => i.classList.add("in"));
       return;
     }

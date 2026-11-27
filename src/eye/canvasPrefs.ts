@@ -12,3 +12,9 @@ export const CANVAS_RESIZE = { scroll: false, debounce: { scroll: 0, resize: 250
 export const DECOR_DPR: [number, number] = isTouch ? [1, 1.25] : [1, 1.5];
 
 export const FX_SAMPLES = isTouch ? 0 : 2;
+
+/**
+ * Keep the last drawn frame on touch devices. Some Android GPUs show a blank or black
+ * flash when a paused canvas is recomposited if the drawing buffer isn't preserved.
+ */
+export const KEEP_FRAME = isTouch;

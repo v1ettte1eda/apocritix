@@ -7521,3 +7521,13 @@ button.brand {
     transition-duration: 0.4s;
   }
 }
+
+/* Phones and tablets: decorative loops play once, then hold still (repainting while
+   scrolling caused flicker on Android); the logo keeps its blink. */
+@media (hover: none) and (pointer: coarse) {
+  .site *:not(.alogo__lid):not(.alogo__pupil):not(.alogo__dust),
+  .site *::before,
+  .site *::after {
+    animation-iteration-count: 1 !important;
+  }
+}

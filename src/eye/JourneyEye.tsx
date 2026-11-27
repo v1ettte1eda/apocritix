@@ -1,4 +1,4 @@
-import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES } from "./canvasPrefs";
+import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES, KEEP_FRAME } from "./canvasPrefs";
 import { useMemo, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -74,7 +74,7 @@ export default function JourneyEye({ progress, cdr, active = true }: { progress:
       resize={CANVAS_RESIZE}
       dpr={DECOR_DPR}
       camera={{ fov: 34, near: 0.02, far: 60, position: [1.2, 0.5, 5.4] }}
-      gl={{ antialias: false, powerPreference: "high-performance", localClippingEnabled: true }}
+      gl={{ antialias: false, powerPreference: "high-performance", localClippingEnabled: true, preserveDrawingBuffer: KEEP_FRAME }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
       }}
