@@ -3,6 +3,7 @@ import { findingsFor, useExam } from "../data/live";
 import ValueCalc from "./ValueCalc";
 import AnimatedLogo from "../ui/AnimatedLogo";
 import Journey from "./Journey";
+import ListenButton from "../ui/ListenButton";
 import type { ScreenId } from "../ui/Screens";
 
 const HeroEye = lazy(() => import("../eye/HeroEye"));
@@ -261,6 +262,11 @@ export default function Home({ onTour, onGo }: Props) {
             <button id="home-app" type="button" className="btn btn--ghost btn--lg" onClick={() => onGo("overview")}>
               Explore the app
             </button>
+            <ListenButton
+              id="hero"
+              label="Listen"
+              text={`${NAME}. See your diagnosis. Understand your eyes. ${NAME} turns a patient's exam results into an interactive 3D experience they explore in the exam room and at home, so people with glaucoma understand what's happening and why treatment matters.`}
+            />
           </div>
           <ul className="hero__trust">
             <li>Educational, not diagnostic</li>
@@ -274,7 +280,10 @@ export default function Home({ onTour, onGo }: Props) {
 
       {/* Problem */}
       <section id="sec-problem" className="sec" aria-labelledby="prob-h" data-reveal>
-        <p className="eyebrow">The problem</p>
+        <div className="sec__top">
+          <p className="eyebrow">The problem</p>
+          <ListenButton id="sec-problem" target="sec-problem" />
+        </div>
         <h2 id="prob-h" className="sec__title">
           Patients leave the exam room with a diagnosis they don't understand.
         </h2>
@@ -298,10 +307,11 @@ export default function Home({ onTour, onGo }: Props) {
       </section>
 
       {/* Today vs. with the product */}
-      <section className="sec" aria-labelledby="vs-h">
-        <p className="eyebrow" data-reveal>
-          The difference
-        </p>
+      <section id="sec-vs" className="sec" aria-labelledby="vs-h">
+        <div className="sec__top" data-reveal>
+          <p className="eyebrow">The difference</p>
+          <ListenButton id="sec-vs" target="sec-vs" />
+        </div>
         <h2 id="vs-h" className="sec__title" data-reveal>
           Same exam. A completely different conversation.
         </h2>
@@ -362,7 +372,10 @@ export default function Home({ onTour, onGo }: Props) {
 
       {/* How it works */}
       <section id="sec-how" className="sec" aria-labelledby="how-h">
-        <p className="eyebrow">How it works</p>
+        <div className="sec__top">
+          <p className="eyebrow">How it works</p>
+          <ListenButton id="sec-how" target="sec-how" />
+        </div>
         <h2 id="how-h" className="sec__title" data-reveal>
           From exam to understanding, in four steps.
         </h2>
@@ -379,7 +392,10 @@ export default function Home({ onTour, onGo }: Props) {
 
       {/* Features */}
       <section id="sec-product" className="sec" aria-labelledby="feat-h">
-        <p className="eyebrow">Inside the product</p>
+        <div className="sec__top">
+          <p className="eyebrow">Inside the product</p>
+          <ListenButton id="sec-product" target="sec-product" />
+        </div>
         <h2 id="feat-h" className="sec__title" data-reveal>
           Ten tools, one patient story.
         </h2>
@@ -398,9 +414,12 @@ export default function Home({ onTour, onGo }: Props) {
       </section>
 
       {/* Practices + safety */}
-      <section className="sec sec--split" aria-labelledby="prac-h">
+      <section id="sec-practices" className="sec sec--split" aria-labelledby="prac-h">
         <div>
-          <p className="eyebrow">For practices</p>
+          <div className="sec__top">
+            <p className="eyebrow">For practices</p>
+            <ListenButton id="sec-practices" target="sec-practices" />
+          </div>
           <h2 id="prac-h" className="sec__title" data-reveal>
             Built around the optometrist's visit.
           </h2>
@@ -444,7 +463,10 @@ export default function Home({ onTour, onGo }: Props) {
 
       {/* Team */}
       <section id="sec-team" className="sec" aria-labelledby="team-h">
-        <p className="eyebrow">Team</p>
+        <div className="sec__top">
+          <p className="eyebrow">Team</p>
+          <ListenButton id="sec-team" target="sec-team" />
+        </div>
         <h2 id="team-h" className="sec__title" data-reveal>
           Two founders, two disciplines.
         </h2>

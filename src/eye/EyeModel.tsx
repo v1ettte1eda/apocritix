@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -249,11 +249,13 @@ function Zonules() {
  *  shade recreates that from the front and fades out when the cutaway opens. */
 function PupilShade() {
   const mat = useRef<THREE.MeshBasicMaterial>(null);
-  useFrame(() => {
-    if (mat.current) mat.current.opacity = THREE.MathUtils.clamp(CUT_A.constant / 4, 0, 1) * 0.94;
-  });
+  // Set the opacity at draw time: the hero eye and the journey eye share the cut planes,
+  // so a value read earlier in the frame can belong to the other canvas.
+  const onBefore = useCallback(() => {
+    if (mat.current) mat.current.opacity = THREE.MathUtils.clamp(CUT_A.constant / 4, 0, 1) * 0.97;
+  }, []);
   return (
-    <mesh position={[0, 0, IRIS_Z - 0.012]} raycast={() => null} renderOrder={4.6}>
+    <mesh position={[0, 0, IRIS_Z - 0.012]} raycast={() => null} renderOrder={4.6} onBeforeRender={onBefore}>
       <circleGeometry args={[PUPIL_R + 0.02, 64]} />
       <meshBasicMaterial ref={mat} color="#030406" transparent depthWrite={false} />
     </mesh>
@@ -324,9 +326,9 @@ export default function EyeModel() {
           <sphereGeometry args={[SCLERA_R, 160, 96, 0, Math.PI * 2, SCLERA_THETA_START, Math.PI - SCLERA_THETA_START]} />
           <meshPhysicalMaterial
             map={tex.sclera}
-            roughness={0.42}
-            clearcoat={0.5}
-            clearcoatRoughness={0.35}
+            roughness={0.38}
+            clearcoat={0.8}
+            clearcoatRoughness={0.18}
             side={THREE.DoubleSide}
             {...clip}
           />
@@ -379,14 +381,14 @@ export default function EyeModel() {
       <Part id="iris">
         <PupilShade />
         <mesh position={[0, 0, IRIS_Z]} geometry={irisGeo}>
-          <meshStandardMaterial map={tex.iris} roughness={0.65} side={THREE.DoubleSide} {...clip} />
+          <meshStandardMaterial map={tex.iris} roughness={0.55} side={THREE.DoubleSide} {...clip} />
         </mesh>
       </Part>
 
       <Part id="angle">
         <mesh position={[0, 0, ANGLE_Z]}>
           <torusGeometry args={[ANGLE_R, 0.02, 16, 160]} />
-          <meshStandardMaterial color="#a8846a" roughness={0.6} {...clip} />
+          <meshStandardMaterial color="#1c2540" roughness={0.6} {...clip} />
         </mesh>
       </Part>
 
@@ -428,8 +430,8 @@ export default function EyeModel() {
           <meshPhysicalMaterial
             color="#ffffff"
             transparent
-            opacity={0.16}
-            roughness={0.03}
+            opacity={0.08}
+            roughness={0.02}
             ior={1.376}
             clearcoat={1}
             clearcoatRoughness={0.02}

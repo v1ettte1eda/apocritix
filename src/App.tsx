@@ -10,6 +10,9 @@ import { SCREENS, type ScreenId } from "./ui/Screens";
 import { DEFAULT_SHARE, type ShareConfig } from "./screens/shareConfig";
 import Tour, { type TourStep } from "./ui/Tour";
 import AnimatedLogo from "./ui/AnimatedLogo";
+import ListenButton from "./ui/ListenButton";
+import JumpMenu from "./ui/JumpMenu";
+import { stopAll } from "./data/speech";
 
 const Viewer = lazy(() => import("./eye/Viewer"));
 const Overview = lazy(() => import("./screens/Overview"));
@@ -164,6 +167,114 @@ export default function App() {
   useEffect(() => {
     if (screen === "home") setPatientMode(false);
   }, [screen]);
+  // ---------- Navigation helpers ----------
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const [activeSec, setActiveSec] = useState<string | null>(null);
+  const [showTop, setShowTop] = useState(false);
+
+  // any reading stops when you move to another screen
+  useEffect(() => stopAll(), [screen]);
+
+  // Ctrl/⌘ + K or "/" opens the jump menu
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement | null)?.closest?.("input,textarea,select,[contenteditable=true]");
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setJumpOpen((o) => !o);
+      } else if (e.key === "/" && !typing) {
+        e.preventDefault();
+        setJumpOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // load every screen quietly in the background so switching is instant
+  useEffect(() => {
+    const warm = () => {
+      for (const load of [
+        () => import("./eye/Viewer"),
+        () => import("./screens/Overview"),
+        () => import("./screens/Glaucoma"),
+        () => import("./screens/WhatIf"),
+        () => import("./screens/Ask"),
+        () => import("./screens/Share"),
+        () => import("./screens/History"),
+        () => import("./screens/Body"),
+        () => import("./screens/Conditions"),
+        () => import("./screens/Practice"),
+      ])
+        load().catch(() => {});
+    };
+    const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(warm, { timeout: 6000 }) : window.setTimeout(warm, 4000);
+    return () => {
+      if (!w.requestIdleCallback) clearTimeout(id);
+    };
+  }, []);
+
+  // highlight the website section you're reading in the top menu, and show "back to top"
+  useEffect(() => {
+    if (screen !== "home") return;
+    let io: IntersectionObserver | null = null;
+    const t = window.setTimeout(() => {
+      const ids = ["sec-problem", "sec-how", "sec-product", "sec-value", "sec-team"];
+      const els = ids.map((i) => document.getElementById(i)).filter(Boolean) as HTMLElement[];
+      if (typeof IntersectionObserver === "undefined") return;
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) if (e.isIntersecting) setActiveSec(e.target.id.replace("sec-", ""));
+        },
+        { rootMargin: "-45% 0px -50% 0px" },
+      );
+      els.forEach((e) => io!.observe(e));
+    }, 400);
+    const onScroll = () => {
+      const site = document.querySelector<HTMLElement>(".site");
+      const y = Math.max(window.scrollY, site?.scrollTop ?? 0);
+      // hidden over the 3D journey, where its corner holds the chapter controls
+      const j = document.getElementById("sec-journey")?.getBoundingClientRect();
+      const overJourney = !!j && j.top < window.innerHeight && j.bottom > window.innerHeight - 90;
+      setShowTop(y > window.innerHeight * 1.2 && !overJourney);
+      if (y < window.innerHeight * 0.5) setActiveSec(null);
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => {
+      clearTimeout(t);
+      io?.disconnect();
+      document.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
+      setShowTop(false);
+    };
+  }, [screen]);
+
+  const toSection = useCallback(
+    (id: string) => {
+      const scroll = () => {
+        if (id === "top") {
+          document.querySelector(".site")?.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      if (screen !== "home") {
+        go("home");
+        // wait until the website has rendered the section, then scroll (and settle once more)
+        let tries = 0;
+        const wait = () => {
+          if (id === "top" || document.getElementById(id) || tries++ > 40) {
+            scroll();
+            setTimeout(scroll, 900);
+          } else setTimeout(wait, 100);
+        };
+        setTimeout(wait, 100);
+      } else scroll();
+    },
+    [screen, go],
+  );
+
   // keep the 3D disc in step with the optometrist-entry panel
   useEffect(() => {
     setCdr((c) => (c === REFERENCE_CDR ? c : exam.cdr));
@@ -352,13 +463,23 @@ export default function App() {
                     key={id}
                     id={`sitenav-${id}`}
                     type="button"
-                    onClick={() => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    className={activeSec === id ? "is-on" : undefined}
+                    aria-current={activeSec === id ? "true" : undefined}
+                    onClick={() => toSection(`sec-${id}`)}
                   >
                     {label}
                   </button>
                 ))}
               </nav>
             )}
+            <button id="top-jump" type="button" className="jumpbtn" onClick={() => setJumpOpen(true)} aria-label="Jump to a section or screen" title="Jump to… (Ctrl/⌘ + K)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <span className="jumpbtn__text">Jump to</span>
+              <kbd className="jumpbtn__kbd">⌘K</kbd>
+            </button>
             <button id="top-tour" type="button" className="btn btn--sm tour-btn" onClick={startTour}>
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M4 2.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z" />
@@ -408,6 +529,30 @@ export default function App() {
           ))}
         </nav>
 
+        <JumpMenu
+          open={jumpOpen}
+          onClose={() => setJumpOpen(false)}
+          onGo={(id) => {
+            setPatientMode(false);
+            go(id);
+          }}
+          onSection={toSection}
+          onTour={startTour}
+          onPatient={() => {
+            setPatientMode(true);
+            go("share");
+          }}
+        />
+        {screen !== "home" && !patientMode && tour === null && (
+          <ListenButton key={screen} id={`page-${screen}`} target="main-content" label="Listen to this page" className="listen--float" />
+        )}
+        {screen === "home" && showTop && (
+          <button id="to-top" type="button" className="totop" onClick={() => toSection("top")} aria-label="Back to top">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V5 M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        )}
         <main className="main" id="main-content" tabIndex={-1}>
           {patientMode && (
             <div className="pbar" role="region" aria-label="Patient preview">

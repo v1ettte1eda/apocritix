@@ -46,8 +46,8 @@ function Rig({ progress }: { progress: MutableRefObject<number> }) {
     } else if (cam.view?.enabled) {
       cam.clearViewOffset();
     }
-    // ease toward the scroll position so the camera glides instead of jumping
-    eased.p += (progress.current - eased.p) * Math.min(1, dt * 4);
+    // glide toward the chosen chapter instead of jumping
+    eased.p += (progress.current - eased.p) * Math.min(1, dt * 2.2);
     const p = eased.p;
     setCutAmount(smooth(0.12, 0.34, p));
     camera.position.copy(path.getPointAt(THREE.MathUtils.clamp(p * 1.05, 0, 1)));

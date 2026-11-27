@@ -7531,3 +7531,606 @@ button.brand {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* =====================================================================
+   Journey into the eye: chapter viewer (replaces the scroll-driven version)
+   ===================================================================== */
+.journey {
+  position: relative;
+  min-height: 620px;
+  height: calc(100vh - 60px) !important;
+  max-height: 940px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+@supports (height: 100svh) {
+  .journey {
+    height: calc(100svh - 60px) !important;
+  }
+}
+.journey__copy {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.journey__step,
+.journey__step.is-on {
+  position: relative;
+  top: 0;
+  opacity: 1;
+  transform: none;
+  filter: none;
+  pointer-events: auto;
+  animation: jIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes jIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.journey__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+.jbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 18, 28, 0.85);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.jbtn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jbtn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.jbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.jbtn--next {
+  background: var(--grad);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+.journey__cta {
+  margin-top: 20px;
+}
+.journey__chapters {
+  position: absolute;
+  z-index: 3;
+  right: max(24px, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+}
+.journey__chapters ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  position: relative;
+}
+.journey__chapters ol::before {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: rgba(130, 200, 240, 0.18);
+}
+.jch {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  text-align: right;
+}
+.jch__n {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(130, 200, 240, 0.45);
+  background: #04070c;
+  font-family: var(--font-data);
+  font-size: 11px;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.jch__label {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(4, 7, 12, 0.6);
+  transition: color 0.2s;
+}
+.jch:hover {
+  color: var(--text);
+}
+.jch--done .jch__n {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.jch--on {
+  color: #fff;
+}
+.jch--on .jch__n {
+  background: var(--grad);
+  border-color: transparent;
+  color: var(--accent-ink);
+  box-shadow: 0 0 14px rgba(95, 216, 255, 0.6);
+}
+.jch--on .jch__label {
+  color: #fff;
+}
+.journey__rail {
+  display: none;
+}
+@media (max-width: 960px) {
+  .journey {
+    min-height: 680px;
+  }
+  .journey__stage {
+    inset: 0 0 46% 0;
+  }
+  .journey__copy {
+    top: auto;
+    bottom: 24px;
+    transform: none;
+    height: auto;
+  }
+  .journey__step .journey__title {
+    min-height: 0;
+  }
+  .journey__chapters {
+    top: 44px;
+    transform: none;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .journey__chapters::-webkit-scrollbar {
+    display: none;
+  }
+  .journey__chapters ol {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+  }
+  .journey__chapters ol::before {
+    display: none;
+  }
+  .jch {
+    flex-direction: row;
+    gap: 6px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(4, 7, 12, 0.75);
+  }
+  .jch__n {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+  .jch__label {
+    padding: 0;
+    background: none;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .jch--on {
+    border-color: var(--accent);
+  }
+  .journey__controls {
+    gap: 8px;
+  }
+}
+
+/* =====================================================================
+   Listen buttons (read-aloud), visible everywhere
+   ===================================================================== */
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(95, 216, 255, 0.55);
+  background: rgba(95, 216, 255, 0.1);
+  color: #dff6ff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  flex: none;
+}
+.listen:hover {
+  background: rgba(95, 216, 255, 0.18);
+  box-shadow: 0 0 0 4px rgba(95, 216, 255, 0.12);
+}
+.listen:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.listen__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--grad);
+}
+.listen__icon svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--accent-ink);
+  stroke: none;
+}
+.listen__icon svg .wave {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.listen--on {
+  border-color: #9b8cff;
+  background: rgba(155, 140, 255, 0.16);
+}
+.listen--ghost {
+  border-color: var(--line-strong);
+  background: rgba(10, 18, 28, 0.8);
+}
+.listen__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.listen__bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: #9b8cff;
+  animation: lbar 0.9s ease-in-out infinite alternate;
+}
+.listen__bars i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.listen__bars i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes lbar {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.sec__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sec__top .eyebrow {
+  margin-bottom: 0;
+}
+.sec__top + .sec__title {
+  margin-top: 12px;
+}
+/* floating "Listen to this page" on app screens */
+.listen--float {
+  position: fixed;
+  z-index: 40;
+  right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  height: 46px;
+  padding-right: 18px;
+  background: rgba(7, 13, 20, 0.92);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(95, 216, 255, 0.15);
+}
+.listen--float .listen__icon {
+  width: 32px;
+  height: 32px;
+}
+
+.journey__step:last-child .journey__title {
+  background: none;
+  color: #fff;
+}
+.journey__step--result .journey__title,
+.journey__step--result:last-child .journey__title {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* =====================================================================
+   Navigation: jump menu, active section, back to top
+   ===================================================================== */
+.sitenav button.is-on {
+  color: #fff;
+  background: rgba(95, 216, 255, 0.12);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.jumpbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 18, 28, 0.7);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.jumpbtn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.jumpbtn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.jumpbtn__kbd,
+.jump kbd {
+  font-family: var(--font-data);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+}
+@media (max-width: 1180px) {
+  .jumpbtn__text,
+  .jumpbtn__kbd {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .jumpbtn__kbd {
+    display: none;
+  }
+}
+.jump {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: start center;
+  padding: max(10vh, 24px) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(2, 5, 9, 0.6);
+  animation: jumpFade 0.15s ease-out;
+}
+@keyframes jumpFade {
+  from {
+    opacity: 0;
+  }
+}
+.jump__box {
+  width: min(620px, 100%);
+  max-height: min(70vh, 640px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid rgba(95, 216, 255, 0.35);
+  background: #08111b;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.jump__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.jump__search svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  flex: none;
+}
+.jump__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+}
+.jump__list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+.jump__group {
+  margin: 10px 10px 4px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.jump__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.jump__item span {
+  opacity: 0;
+  color: var(--accent);
+}
+.jump__item--on {
+  background: rgba(95, 216, 255, 0.12);
+}
+.jump__item--on span {
+  opacity: 1;
+}
+.jump__empty {
+  padding: 18px;
+  color: var(--muted);
+}
+.jump__hint {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--faint);
+}
+@media (hover: none) {
+  .jump__hint {
+    display: none;
+  }
+}
+.totop {
+  position: fixed;
+  z-index: 40;
+  right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(95, 216, 255, 0.45);
+  background: rgba(7, 13, 20, 0.92);
+  color: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.totop svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* chapter buttons live in the text column, as one row of pills (never over the eye) */
+.journey__copy {
+  width: min(560px, 46vw);
+}
+.journey__chapters,
+.journey__chapters {
+  position: static;
+  transform: none;
+  margin: 0 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.journey__chapters::-webkit-scrollbar {
+  display: none;
+}
+.journey__chapters ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.journey__chapters ol::before {
+  display: none;
+}
+.jch {
+  flex-direction: row;
+  gap: 7px;
+  width: auto;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(8, 14, 22, 0.85);
+  text-align: left;
+}
+.jch__n {
+  width: 26px;
+  height: 26px;
+  font-size: 10.5px;
+}
+.jch__label {
+  padding: 0;
+  background: none;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.jch--on {
+  border-color: var(--accent);
+  background: rgba(95, 216, 255, 0.1);
+}
+@media (max-width: 960px) {
+  .journey__copy {
+    width: auto;
+  }
+  .journey__chapters {
+    position: static;
+    margin: 0 0 14px;
+  }
+  .journey__chapters ol {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+}
