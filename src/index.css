@@ -7762,89 +7762,6 @@ button.brand {
   }
 }
 
-/* =====================================================================
-   Listen buttons (read-aloud), visible everywhere
-   ===================================================================== */
-.listen {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px 0 6px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(95, 216, 255, 0.55);
-  background: rgba(95, 216, 255, 0.1);
-  color: #dff6ff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
-  flex: none;
-}
-.listen:hover {
-  background: rgba(95, 216, 255, 0.18);
-  box-shadow: 0 0 0 4px rgba(95, 216, 255, 0.12);
-}
-.listen:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.listen__icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--grad);
-}
-.listen__icon svg {
-  width: 16px;
-  height: 16px;
-  fill: var(--accent-ink);
-  stroke: none;
-}
-.listen__icon svg .wave {
-  fill: none;
-  stroke: var(--accent-ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.listen--on {
-  border-color: #9b8cff;
-  background: rgba(155, 140, 255, 0.16);
-}
-.listen--ghost {
-  border-color: var(--line-strong);
-  background: rgba(10, 18, 28, 0.8);
-}
-.listen__bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
-}
-.listen__bars i {
-  width: 3px;
-  height: 100%;
-  border-radius: 2px;
-  background: #9b8cff;
-  animation: lbar 0.9s ease-in-out infinite alternate;
-}
-.listen__bars i:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.listen__bars i:nth-child(3) {
-  animation-delay: 0.4s;
-}
-@keyframes lbar {
-  from {
-    transform: scaleY(0.3);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
 .sec__top {
   display: flex;
   flex-wrap: wrap;
@@ -7857,21 +7774,6 @@ button.brand {
 }
 .sec__top + .sec__title {
   margin-top: 12px;
-}
-/* floating "Listen to this page" on app screens */
-.listen--float {
-  position: fixed;
-  z-index: 40;
-  right: max(18px, env(safe-area-inset-right, 0px));
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
-  height: 46px;
-  padding-right: 18px;
-  background: rgba(7, 13, 20, 0.92);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(95, 216, 255, 0.15);
-}
-.listen--float .listen__icon {
-  width: 32px;
-  height: 32px;
 }
 
 .journey__step:last-child .journey__title {
@@ -8473,34 +8375,6 @@ button.brand {
 .intro--ready .intro__opts {
   opacity: 1;
 }
-.intro__sound {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(130, 200, 240, 0.3);
-  background: rgba(8, 14, 26, 0.6);
-  color: #b9cfdb;
-  font: inherit;
-  font-size: 13.5px;
-  cursor: pointer;
-}
-.intro__sound svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.intro__sound.is-on {
-  border-color: var(--accent);
-  color: #fff;
-  background: rgba(95, 216, 255, 0.12);
-}
 .intro__fine {
   margin: 0;
   font-family: var(--font-data);
@@ -8568,23 +8442,70 @@ button.brand {
 }
 @media (hover: hover) and (pointer: fine) {
   .btn,
-  .jbtn,
-  .listen {
+  .jbtn {
     transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.2s, background 0.15s, border-color 0.15s;
   }
   .btn:hover,
-  .jbtn:hover:not(:disabled),
-  .listen:hover {
+  .jbtn:hover:not(:disabled) {
     transform: translateY(-1px);
   }
   .btn:active,
-  .jbtn:active,
-  .listen:active {
+  .jbtn:active {
     transform: translateY(0) scale(0.98);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .main--switch > * {
     animation: none;
+  }
+}
+
+/* Journey autoplay + progress bar */
+.jbtn--auto {
+  gap: 8px;
+  padding: 0 16px;
+  width: auto;
+}
+.jbtn--auto svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jbtn--auto.is-on svg {
+  fill: none;
+}
+.jbtn--auto.is-on {
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(95, 216, 255, 0.15);
+}
+.journey__bar {
+  position: relative;
+  max-width: 420px;
+  height: 3px;
+  margin-top: 18px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.journey__bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--grad);
+  box-shadow: 0 0 10px rgba(95, 216, 255, 0.6);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.journey__bar i.is-run {
+  width: 0;
+  animation: jbar linear forwards;
+}
+@keyframes jbar {
+  to {
+    width: 100%;
   }
 }

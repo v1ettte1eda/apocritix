@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
-import { LANGS, TH, speechFor, type Lang } from "../data/takehome";
+import { useState } from "react";
+import { LANGS, TH, type Lang } from "../data/takehome";
 import QuickCheck from "../ui/QuickCheck";
 import DropReminder from "../ui/DropReminder";
-import { canSpeak, speak, stopSpeaking } from "../data/speech";
 import { createShare } from "../data/sharing";
 import { CURRENT_VISIT, useExam, useImages } from "../data/live";
 import { Prov } from "../ui/Provenance";
@@ -195,33 +194,14 @@ const PHOTO: Record<Lang, [string, string]> = {
 /** Full-screen patient take-home page, opened by "Preview as patient". */
 export function PatientHome({ config, onOpen }: { config: ShareConfig; onOpen: (screen: ScreenId, structure?: "disc") => void }) {
   const [lang, setLang] = useState<Lang>(config.lang);
-  const [speaking, setSpeaking] = useState(false);
   const photo = useImages().find((x) => x.visit === CURRENT_VISIT && x.eye === "OD");
   const t = TH[lang];
-  useEffect(() => () => stopSpeaking(), []);
-  const listen = () => {
-    if (speaking) {
-      stopSpeaking();
-      setSpeaking(false);
-      return;
-    }
-    setSpeaking(true);
-    speak(speechFor(lang, config.note.trim()), lang).finally(() => setSpeaking(false));
-  };
   return (
     <div className="page page--patient" lang={LANGS.find((l) => l.id === lang)?.html ?? "en"}>
       <header className="ph">
         <div className="ph__bar">
           <p className="eyebrow">{DEMO_PATIENT.clinic}</p>
           <div className="ph__tools">
-            {canSpeak() && (
-              <button id="ph-listen" type="button" className={`btn btn--sm${speaking ? "" : " btn--ghost"} ph__listen`} aria-pressed={speaking} onClick={listen}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {speaking ? <path d="M7 6h3v12H7zM14 6h3v12h-3z" /> : <path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />}
-                </svg>
-                {speaking ? t.stop : t.listen}
-              </button>
-            )}
             <label className="ph__langpick">
               <span className="sr-only">Language</span>
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -231,8 +211,6 @@ export function PatientHome({ config, onOpen }: { config: ShareConfig; onOpen: (
                 id="ph-lang"
                 value={lang}
                 onChange={(e) => {
-                  stopSpeaking();
-                  setSpeaking(false);
                   setLang(e.target.value as Lang);
                 }}
               >

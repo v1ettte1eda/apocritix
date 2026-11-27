@@ -1,9 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useExam } from "../data/live";
-import { play, stopAll, useNowPlaying } from "../data/speech";
-import ListenButton from "../ui/ListenButton";
 
 const JourneyEye = lazy(() => import("../eye/JourneyEye"));
+
+const AUTO_MS = 5200;
 
 /** Each chapter is a camera position along the fly-through (0 = outside, 1 = at the optic disc). */
 const CHAPTERS = [
@@ -16,8 +16,7 @@ const CHAPTERS = [
 
 /**
  * "A journey into the eye": a chapter viewer. Visitors pick a chapter (or use Previous /
- * Next / arrow keys) and the camera glides there. Every chapter can be read aloud, or
- * "Play all" narrates the whole journey, moving chapter by chapter.
+ * Next / arrow keys) and the camera glides there.
  */
 export default function Journey({ onTour, onExplore }: { onTour: () => void; onExplore: () => void }) {
   const exam = useExam();
@@ -27,8 +26,7 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
   const [near, setNear] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [auto, setAuto] = useState(false);
-  const autoRef = useRef(false);
-  const now = useNowPlaying();
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   // run the 3D scene only while the section is on (or near) screen; once created it stays mounted
   useEffect(() => {
@@ -58,42 +56,47 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
     progress.current = CHAPTERS[n].at;
   }, []);
 
-  // stop "play all" if the visitor stops the audio or starts another reading
+  // Autoplay: moves to the next chapter every few seconds, silently; stops at the end,
+  // when the visitor picks a chapter themselves, or when the section scrolls away.
   useEffect(() => {
-    if (autoRef.current && now !== null && !/^journey-\d$/.test(now)) {
-      autoRef.current = false;
-      setAuto(false);
-    }
-  }, [now]);
-
-  const playAll = async () => {
-    if (autoRef.current) {
-      autoRef.current = false;
-      setAuto(false);
-      stopAll();
-      return;
-    }
-    autoRef.current = true;
-    setAuto(true);
-    for (let i = step; i < chapters.length; i++) {
-      if (!autoRef.current) return;
-      goTo(i);
-      await play(`journey-${i}`, `${chapters[i].title} ${chapters[i].text}`);
-      if (!autoRef.current) return;
-      await new Promise((r) => setTimeout(r, 450));
-    }
-    autoRef.current = false;
+    if (!auto) return;
+    if (!near || step >= CHAPTERS.length - 1) return setAuto(false);
+    const t = setTimeout(() => goTo(step + 1), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [auto, step, near, goTo]);
+  const pick = (i: number) => {
     setAuto(false);
+    goTo(i);
+  };
+  const toggleAuto = () => {
+    if (auto) return setAuto(false);
+    if (step >= CHAPTERS.length - 1) goTo(0);
+    setAuto(true);
+  };
+
+  // swipe left/right on phones to change chapter
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s0 = touch.current;
+    touch.current = null;
+    if (!s0 || (e.target as HTMLElement).closest(".journey__chapters")) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s0.x;
+    const dy = t.clientY - s0.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) pick(step + (dx < 0 ? 1 : -1));
   };
 
   const onKey = (e: React.KeyboardEvent) => {
     if ((e.target as HTMLElement).closest("input,textarea,select")) return;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
-      goTo(step + 1);
+      pick(step + 1);
     } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
       e.preventDefault();
-      goTo(step - 1);
+      pick(step - 1);
     }
   };
 
@@ -110,7 +113,7 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
   const last = step === chapters.length - 1;
 
   return (
-    <section id="sec-journey" ref={sec} className="journey" aria-label="A journey into the eye" onKeyDown={onKey}>
+    <section id="sec-journey" ref={sec} className="journey" aria-label="A journey into the eye" onKeyDown={onKey} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="journey__stage" aria-hidden="true">
         {mounted && (
           <Suspense fallback={null}>
@@ -129,7 +132,7 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
                   type="button"
                   className={`jch${i === step ? " jch--on" : ""}${i < step ? " jch--done" : ""}`}
                   aria-current={i === step ? "step" : undefined}
-                  onClick={() => goTo(i)}
+                  onClick={() => pick(i)}
                 >
                   <span className="jch__n">{String(i + 1).padStart(2, "0")}</span>
                   <span className="jch__label">{ch.label}</span>
@@ -147,24 +150,24 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
         </div>
 
         <div className="journey__controls">
-          <button id="journey-prev" type="button" className="jbtn" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Previous chapter">
+          <button id="journey-prev" type="button" className="jbtn" onClick={() => pick(step - 1)} disabled={step === 0} aria-label="Previous chapter">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
-          <button id="journey-next" type="button" className="jbtn jbtn--next" onClick={() => goTo(step + 1)} disabled={last}>
+          <button id="journey-next" type="button" className="jbtn jbtn--next" onClick={() => pick(step + 1)} disabled={last}>
             {last ? "Done" : `Next: ${chapters[step + 1].label}`}
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 5l7 7-7 7" />
             </svg>
           </button>
-          <ListenButton id={`journey-${step}`} text={() => `${c.title} ${c.text}`} label="Listen" />
-          <button id="journey-playall" type="button" className={`listen listen--ghost${auto ? " listen--on" : ""}`} aria-pressed={auto} onClick={playAll}>
-            <span className="listen__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">{auto ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 5v14l12-7z" />}</svg>
-            </span>
-            <span className="listen__text">{auto ? "Stop tour" : "Play all with audio"}</span>
+          <button id="journey-auto" type="button" className={`jbtn jbtn--auto${auto ? " is-on" : ""}`} aria-pressed={auto} onClick={toggleAuto}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{auto ? <path d="M8 6v12 M16 6v12" /> : <path d="M8 5.5v13l10.5-6.5z" />}</svg>
+            {auto ? "Pause" : last ? "Replay" : "Autoplay"}
           </button>
+        </div>
+        <div className="journey__bar" aria-hidden="true">
+          <i key={`${step}-${auto}`} className={auto ? "is-run" : ""} style={{ width: auto ? undefined : `${(step / (CHAPTERS.length - 1)) * 100}%`, animationDuration: `${AUTO_MS}ms` }} />
         </div>
 
         {last && (

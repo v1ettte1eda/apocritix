@@ -10,10 +10,8 @@ import { SCREENS, type ScreenId } from "./ui/Screens";
 import { DEFAULT_SHARE, type ShareConfig } from "./screens/shareConfig";
 import Tour, { type TourStep } from "./ui/Tour";
 import AnimatedLogo from "./ui/AnimatedLogo";
-import ListenButton from "./ui/ListenButton";
 import JumpMenu from "./ui/JumpMenu";
 import Intro from "./ui/Intro";
-import { stopAll } from "./data/speech";
 
 const Viewer = lazy(() => import("./eye/Viewer"));
 const Overview = lazy(() => import("./screens/Overview"));
@@ -177,7 +175,6 @@ export default function App() {
   const [showTop, setShowTop] = useState(false);
 
   // any reading stops when you move to another screen
-  useEffect(() => stopAll(), [screen]);
 
   // new screens glide in
   const [switching, setSwitching] = useState(false);
@@ -415,7 +412,7 @@ export default function App() {
     },
     {
       title: "7. Share with Maya",
-      text: "Finally, the optometrist adds a note and creates a take-home link. Maya opens it on her phone, in English or Spanish, and can listen to it read aloud.",
+      text: "Finally, the optometrist adds a note and creates a take-home link. Maya opens it on her phone, in English or Spanish, in plain language.",
       hold: 14,
       run: () => {
         setPatientMode(false);
@@ -567,9 +564,6 @@ export default function App() {
             go("share");
           }}
         />
-        {screen !== "home" && !patientMode && tour === null && (
-          <ListenButton key={screen} id={`page-${screen}`} target="main-content" label="Listen to this page" className="listen--float" />
-        )}
         {screen === "home" && showTop && (
           <button id="to-top" type="button" className="totop" onClick={() => toSection("top")} aria-label="Back to top">
             <svg viewBox="0 0 24 24" aria-hidden="true">

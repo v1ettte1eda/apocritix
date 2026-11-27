@@ -153,10 +153,3 @@ export const TH = {
   },
 };
 
-/** Everything the "Listen" button reads, in order. */
-export function speechFor(lang: Lang, note: string) {
-  const t = TH[lang];
-  return [t.title, note ? `${t.from}: ${note}` : "", `${t.brief}. ${t.plain}`, `${t.planH}. ${t.plan.join(" ")}`, `${t.next}: ${t.nextDate}.`, t.fine]
-    .filter(Boolean)
-    .join("\n\n");
-}

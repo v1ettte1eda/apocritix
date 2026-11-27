@@ -39,7 +39,7 @@ Every visual and number carries one of these labels:
 - **What-if**: treatment followed vs. missed, found early vs. late, and "Build your own" (pressure lowered, doses taken). A milestone card compares when each path reaches the moderate stage. Grounded in the Early Manifest Glaucoma Trial's population-level finding and labeled as a teaching simplification.
 - **Eye & body**: diabetes, high blood pressure, raised pressure around the brain, and optic neuritis, each with an interactive body map, a retina illustration with a severity slider, what an eye exam can and can't do, urgent-care notes, and a source.
 - **Ask about your eye**: see "Assistant" below.
-- **Share with patient**: choose content, add a note, pick English or Spanish, create a link, copy or open it. The take-home page has an "In brief" summary, the visit photo, a read-aloud button and a language switch.
+- **Share with patient**: choose content, add a note, pick English or Spanish, create a link, copy or open it. The take-home page has an "In brief" summary, the visit photo, a language switch.
 
 ## Assistant: three labeled modes
 
