@@ -196,8 +196,9 @@ export default function App() {
     const onMove = (e: PointerEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
-        document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+        const g = document.querySelector<HTMLElement>(".cursorglow");
+        g?.style.setProperty("--mx", `${e.clientX}px`);
+        g?.style.setProperty("--my", `${e.clientY}px`);
       });
     };
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -260,7 +261,15 @@ export default function App() {
       );
       els.forEach((e) => io!.observe(e));
     }, 400);
+    // runs at most once per frame; touches only the progress line (setting a variable on
+    // <html> would restyle the whole page on every scroll event, which lags on Android)
+    let frame = 0;
     const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    };
+    const update = () => {
+      frame = 0;
       const site = document.querySelector<HTMLElement>(".site");
       const y = Math.max(window.scrollY, site?.scrollTop ?? 0);
       // hidden over the 3D journey, where its corner holds the chapter controls
@@ -268,12 +277,14 @@ export default function App() {
       const overJourney = !!j && j.top < window.innerHeight && j.bottom > window.innerHeight - 90;
       setShowTop(y > window.innerHeight * 1.2 && !overJourney);
       const max = Math.max(1, (site && site.scrollHeight > site.clientHeight + 5 ? site.scrollHeight - site.clientHeight : document.documentElement.scrollHeight - window.innerHeight));
-      document.documentElement.style.setProperty("--scrollp", String(Math.min(1, y / max)));
+      const line = document.querySelector<HTMLElement>(".scrollline");
+      if (line) line.style.transform = `scaleX(${Math.min(1, y / max)})`;
       if (y < window.innerHeight * 0.5) setActiveSec(null);
     };
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
       clearTimeout(t);
+      cancelAnimationFrame(frame);
       io?.disconnect();
       document.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
       setShowTop(false);

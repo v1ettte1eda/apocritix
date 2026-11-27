@@ -1,4 +1,5 @@
-import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES, KEEP_FRAME } from "./canvasPrefs";
+import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
+import FpsCap from "./FpsCap";
 import { useMemo, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -70,7 +71,7 @@ export default function JourneyEye({ progress, cdr, active = true }: { progress:
   return (
     <Canvas
       className="journey__canvas"
-      frameloop={active ? "always" : "never"}
+      frameloop={frameloopFor(active)}
       resize={CANVAS_RESIZE}
       dpr={DECOR_DPR}
       camera={{ fov: 34, near: 0.02, far: 60, position: [1.2, 0.5, 5.4] }}
@@ -98,6 +99,7 @@ export default function JourneyEye({ progress, cdr, active = true }: { progress:
       <Dust />
       <Rig progress={progress} />
       <Finish samples={FX_SAMPLES} />
+      <FpsCap active={active} />
     </Canvas>
   );
 }

@@ -1,4 +1,5 @@
-import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES, KEEP_FRAME } from "./canvasPrefs";
+import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
+import FpsCap from "./FpsCap";
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
@@ -42,7 +43,7 @@ export default function HeroEye({ active = true }: { active?: boolean }) {
   return (
     <Canvas
       className="hero-canvas"
-      frameloop={active ? "always" : "never"}
+      frameloop={frameloopFor(active)}
       resize={CANVAS_RESIZE}
       dpr={DECOR_DPR}
       camera={{ fov: 32, near: 0.05, far: 60, position: [-4, 1.6, 4] }}
@@ -69,6 +70,7 @@ export default function HeroEye({ active = true }: { active?: boolean }) {
       <Dust />
       <Orbit />
       <Finish samples={FX_SAMPLES} />
+      <FpsCap active={active} />
     </Canvas>
   );
 }

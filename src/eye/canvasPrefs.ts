@@ -18,3 +18,10 @@ export const FX_SAMPLES = isTouch ? 0 : 2;
  * flash when a paused canvas is recomposited if the drawing buffer isn't preserved.
  */
 export const KEEP_FRAME = isTouch;
+
+/** Phones and tablets get a lighter scene: no glow pass, fewer particles, smaller textures. */
+export const LITE = isTouch;
+export const TEX_SIZE = LITE ? 1024 : 2048;
+
+/** Decorative canvases run at 30 fps on touch screens (half the GPU work, still smooth). */
+export const frameloopFor = (active: boolean) => (!active ? "never" : LITE ? "demand" : "always") as "never" | "demand" | "always";

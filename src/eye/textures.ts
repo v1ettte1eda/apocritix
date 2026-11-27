@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { TEX_SIZE } from "./canvasPrefs";
 
 /** Small seeded random so textures look the same on every load. */
 function rng(seed: number) {
@@ -28,7 +29,7 @@ function finish(c: HTMLCanvasElement) {
  * a dark pupillary ruff and a soft dark rim.
  */
 export function makeIrisTexture(innerFrac: number) {
-  const S = 2048;
+  const S = TEX_SIZE;
   const k = S / 1024;
   const [c, g] = canvas(S);
   const cx = S / 2;

@@ -8509,3 +8509,25 @@ button.brand {
     width: 100%;
   }
 }
+
+/* Android/touch performance: live background blur re-renders on every scroll frame,
+   which is the main cause of scroll lag on Android. Panels go slightly more solid instead. */
+@media (hover: none) and (pointer: coarse) {
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .hud-chip,
+  .topbar,
+  .tour,
+  .jump__box,
+  .toolbar,
+  .pin {
+    background-color: rgba(6, 11, 18, 0.94) !important;
+  }
+  .cursorglow {
+    display: none;
+  }
+}

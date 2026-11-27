@@ -4,6 +4,7 @@ import { Sparkles } from "@react-three/drei";
 import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
+import { LITE } from "../eye/canvasPrefs";
 
 /**
  * Shared "holographic lab" effects for the 3D views: a glowing scanner
@@ -83,11 +84,13 @@ export function HoloPlatform({ y = -1.75, radius = 2.2 }: { y?: number; radius?:
 }
 
 export function Dust({ scale = 7, count = 70 }: { scale?: number; count?: number }) {
-  return <Sparkles count={count} scale={[scale, scale * 0.6, scale]} size={2.2} speed={0.25} opacity={0.55} color="#8fe3ff" noise={0.6} />;
+  return <Sparkles count={LITE ? Math.round(count * 0.35) : count} scale={[scale, scale * 0.6, scale]} size={2.2} speed={0.25} opacity={0.55} color="#8fe3ff" noise={0.6} />;
 }
 
 /** Cinematic finish: soft glow on bright highlights, darkened edges. */
 export function Finish({ bloom = 0.65, samples = 4 }: { bloom?: number; samples?: number }) {
+  // the glow pass is the heaviest GPU work; phones keep the plain (already tone-mapped) render
+  if (LITE) return null;
   return (
     <EffectComposer multisampling={samples}>
       <Bloom mipmapBlur intensity={bloom} luminanceThreshold={0.86} luminanceSmoothing={0.12} />
