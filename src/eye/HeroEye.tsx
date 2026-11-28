@@ -1,4 +1,4 @@
-import { CANVAS_RESIZE, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
+import { CANVAS_RESIZE, FX_SAMPLES, GL_ANTIALIAS, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
 import FpsCap from "./FpsCap";
 import { useAutoQuality } from "./AutoQuality";
 import { useRef } from "react";
@@ -49,7 +49,7 @@ export default function HeroEye({ active = true, idle = false }: { active?: bool
       resize={CANVAS_RESIZE}
       dpr={q.dpr}
       camera={{ fov: 32, near: 0.05, far: 60, position: [-4, 1.6, 4] }}
-      gl={{ antialias: false, powerPreference: "high-performance", localClippingEnabled: true, preserveDrawingBuffer: KEEP_FRAME }}
+      gl={{ antialias: GL_ANTIALIAS, powerPreference: "high-performance", localClippingEnabled: true, preserveDrawingBuffer: KEEP_FRAME }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
       }}

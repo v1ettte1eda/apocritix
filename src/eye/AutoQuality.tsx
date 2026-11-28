@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { DECOR_DPR, LITE } from "./canvasPrefs";
+import { onTouchDpr, touchDpr } from "./FpsCap";
 
 /**
  * Desktop safety net: if a laptop can't hold a smooth frame rate, drop the pixel ratio
@@ -13,6 +14,8 @@ const listeners = new Set<(d: boolean) => void>();
 
 export function useAutoQuality() {
   const [low, setLow] = useState(degraded);
+  const [phoneDpr, setPhoneDpr] = useState(touchDpr);
+  useEffect(() => (LITE ? onTouchDpr(setPhoneDpr) : undefined), []);
   useEffect(() => {
     listeners.add(setLow);
     return () => void listeners.delete(setLow);
@@ -28,5 +31,6 @@ export function useAutoQuality() {
       }}
     />
   );
-  return { dpr: low ? ([1, 1] as [number, number]) : DECOR_DPR, fx: !low, monitor };
+  const dpr: [number, number] = LITE ? [1, phoneDpr] : low ? [1, 1.25] : DECOR_DPR;
+  return { dpr, fx: !low, monitor };
 }

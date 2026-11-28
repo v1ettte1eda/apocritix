@@ -19,7 +19,7 @@ function canvas(size: number) {
 function finish(c: HTMLCanvasElement) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 
@@ -332,6 +332,6 @@ export function reliefFrom(tex: THREE.CanvasTexture) {
   g.filter = "grayscale(1) contrast(1.6)";
   g.drawImage(src, 0, 0);
   const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }

@@ -1,13 +1,20 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
-import { FPS_START, FPS_STEPS, LITE } from "./canvasPrefs";
+import { LITE, QUALITY_START, QUALITY_STEPS } from "./canvasPrefs";
 
 /**
  * Shared across both 3D canvases: the frame rate a touch screen can actually keep up.
  * Phones start at 60 fps and step down (60 → 30 → 24) only when frames start arriving
  * late, so fast phones get fully smooth motion and slow ones never stutter.
  */
-let fps = FPS_START;
+let level = QUALITY_START;
+const listeners = new Set<(dpr: number) => void>();
+/** Current touch-screen pixel ratio, and a way for canvases to follow changes to it. */
+export const touchDpr = () => QUALITY_STEPS[level].dpr;
+export function onTouchDpr(fn: (dpr: number) => void) {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+}
 
 /**
  * Drives a canvas running in frameloop "demand": on touch screens it asks for frames at
@@ -25,10 +32,10 @@ export default function FpsCap({ active = true, idle = false }: { active?: boole
     let late = 0;
     let seen = 0;
     let windowStart = 0;
-    const warmup = performance.now() + 1200;
+    let warmup = performance.now() + 1200;
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
-      const target = idle ? 6 : fps;
+      const target = idle ? 6 : QUALITY_STEPS[level].fps;
       if (!idle && prevTick && t > warmup && !document.hidden) {
         const gap = t - prevTick;
         seen++;
@@ -36,10 +43,14 @@ export default function FpsCap({ active = true, idle = false }: { active?: boole
         if (gap > 1000 / target + 12 && gap < 250) late++;
         if (!windowStart) windowStart = t;
         if (t - windowStart > 1000 && seen >= 8) {
-          const i = FPS_STEPS.indexOf(fps);
-          if (late / seen > 0.2 && i < FPS_STEPS.length - 1) {
-            fps = FPS_STEPS[i + 1];
-            document.documentElement.dataset.fps = String(fps);
+          if (late / seen > 0.2 && level < QUALITY_STEPS.length - 1) {
+            const before = QUALITY_STEPS[level].dpr;
+            level++;
+            document.documentElement.dataset.fps = String(QUALITY_STEPS[level].fps);
+            document.documentElement.dataset.dpr = String(QUALITY_STEPS[level].dpr);
+            if (QUALITY_STEPS[level].dpr !== before) listeners.forEach((l) => l(QUALITY_STEPS[level].dpr));
+            // give the new setting a moment before judging it
+            warmup = t + 800;
           }
           late = 0;
           seen = 0;

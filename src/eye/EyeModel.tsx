@@ -292,7 +292,7 @@ function useDiscTexture(cdr: number) {
   const tex = useMemo(() => {
     const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     return t;
   }, [canvas]);
   useEffect(() => {

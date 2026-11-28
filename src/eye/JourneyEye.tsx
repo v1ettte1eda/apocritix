@@ -1,4 +1,4 @@
-import { CANVAS_RESIZE, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
+import { CANVAS_RESIZE, FX_SAMPLES, GL_ANTIALIAS, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
 import FpsCap from "./FpsCap";
 import { useAutoQuality } from "./AutoQuality";
 import { useMemo, type MutableRefObject } from "react";
@@ -78,7 +78,7 @@ export default function JourneyEye({ progress, cdr, active = true }: { progress:
       resize={CANVAS_RESIZE}
       dpr={q.dpr}
       camera={{ fov: 34, near: 0.02, far: 60, position: [1.2, 0.5, 5.4] }}
-      gl={{ antialias: false, powerPreference: "high-performance", localClippingEnabled: true, preserveDrawingBuffer: KEEP_FRAME }}
+      gl={{ antialias: GL_ANTIALIAS, powerPreference: "high-performance", localClippingEnabled: true, preserveDrawingBuffer: KEEP_FRAME }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
       }}

@@ -1,4 +1,4 @@
-import { CANVAS_RESIZE, isTouch } from "./canvasPrefs";
+import { CANVAS_RESIZE, SHARP_DPR, isTouch } from "./canvasPrefs";
 import { Suspense, useEffect, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { CameraControls, Environment, Lightformer } from "@react-three/drei";
@@ -127,7 +127,7 @@ export default function Viewer() {
     <>
     <Canvas
       className="viewer-canvas"
-      dpr={isTouch ? [1, 1.5] : [1, 2]}
+      dpr={isTouch ? [1, SHARP_DPR] : [1, 2]}
       resize={CANVAS_RESIZE}
       camera={{ fov: 32, near: 0.05, far: 60, position: [-6.5, 3.4, 7.5] }}
       gl={{ antialias: true, localClippingEnabled: true }}
