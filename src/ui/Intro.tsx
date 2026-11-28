@@ -5,7 +5,7 @@ import AnimatedLogo from "./AnimatedLogo";
  * Opening screen: the animated logo, a short "calibrating" sequence while the 3D scene
  * loads, then a glowing Begin button. Begin opens the site with an iris-style reveal.
  */
-export default function Intro({ onDone }: { onDone: () => void }) {
+export default function Intro({ onDone, onLeave }: { onDone: () => void; onLeave?: () => void }) {
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -22,6 +22,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   const begin = () => {
     if (leaving) return;
     setLeaving(true);
+    onLeave?.();
     setTimeout(onDone, reduce ? 250 : 1100);
   };
 

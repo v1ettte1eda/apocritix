@@ -39,11 +39,11 @@ function Orbit() {
   return null;
 }
 
-export default function HeroEye({ active = true }: { active?: boolean }) {
+export default function HeroEye({ active = true, idle = false }: { active?: boolean; idle?: boolean }) {
   return (
     <Canvas
       className="hero-canvas"
-      frameloop={frameloopFor(active)}
+      frameloop={frameloopFor(active, idle)}
       resize={CANVAS_RESIZE}
       dpr={DECOR_DPR}
       camera={{ fov: 32, near: 0.05, far: 60, position: [-4, 1.6, 4] }}
@@ -70,7 +70,7 @@ export default function HeroEye({ active = true }: { active?: boolean }) {
       <Dust />
       <Orbit />
       <Finish samples={FX_SAMPLES} />
-      <FpsCap active={active} />
+      <FpsCap active={active} idle={idle} />
     </Canvas>
   );
 }

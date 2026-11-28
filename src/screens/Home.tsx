@@ -13,6 +13,8 @@ const NAME = "Apocritix";
 interface Props {
   onTour: () => void;
   onGo: (s: ScreenId) => void;
+  /** the opening intro still covers the page: keep the hero eye at an idle frame rate */
+  behindIntro?: boolean;
 }
 
 const STATS = [
@@ -195,7 +197,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-export default function Home({ onTour, onGo }: Props) {
+export default function Home({ onTour, onGo, behindIntro = false }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
   const heroRef = useRef<HTMLElement>(null);
@@ -218,7 +220,7 @@ export default function Home({ onTour, onGo }: Props) {
       <section className="hero" ref={heroRef}>
         <div className="hero__visual" aria-hidden="true">
           <Suspense fallback={<div className="hero__loading" />}>
-            <HeroEye active={heroOn} />
+            <HeroEye active={heroOn} idle={behindIntro} />
           </Suspense>
           <div className="hero__grid" />
         </div>

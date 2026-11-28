@@ -105,6 +105,7 @@ export default function App() {
     }
   });
   const [revealing, setRevealing] = useState(false);
+  const [leavingIntro, setLeavingIntro] = useState(false);
   const endIntro = useCallback(() => {
     try {
       sessionStorage.setItem("apx-intro", "1");
@@ -472,7 +473,7 @@ export default function App() {
   return (
     <ExplorerContext.Provider value={state}>
       <div className={`app${patientMode ? " app--patient" : ""}${screen === "home" ? " app--home" : ""}${tour !== null ? " app--touring" : ""}${boot ? " app--intro" : ""}${revealing ? " app--reveal" : ""}`}>
-        {boot && <Intro onDone={endIntro} />}
+        {boot && <Intro onDone={endIntro} onLeave={() => setLeavingIntro(true)} />}
         <a className="skip" href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>
           Skip to content
         </a>
@@ -685,7 +686,7 @@ export default function App() {
           )}
 
           <Suspense fallback={<Loading />}>
-            {screen === "home" && <Home onTour={startTour} onGo={go} />}
+            {screen === "home" && <Home onTour={startTour} onGo={go} behindIntro={boot && !leavingIntro} />}
             {screen === "overview" && (
               <Overview
                 onExplore={exploreStructure}

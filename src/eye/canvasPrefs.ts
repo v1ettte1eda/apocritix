@@ -9,7 +9,14 @@ export const isTouch =
 
 export const CANVAS_RESIZE = { scroll: false, debounce: { scroll: 0, resize: 250 } } as const;
 
-export const DECOR_DPR: [number, number] = isTouch ? [1, 1.25] : [1, 1.5];
+/**
+ * Lower-end phones (few CPU cores or little memory, as reported by Android Chrome) get
+ * full-pixel rendering only and a slightly lower frame cap.
+ */
+const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : undefined;
+export const LOW_END = isTouch && !!nav && ((nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4);
+
+export const DECOR_DPR: [number, number] = LOW_END ? [1, 1] : isTouch ? [1, 1.25] : [1, 1.5];
 
 export const FX_SAMPLES = isTouch ? 0 : 2;
 
@@ -24,4 +31,7 @@ export const LITE = isTouch;
 export const TEX_SIZE = LITE ? 1024 : 2048;
 
 /** Decorative canvases run at 30 fps on touch screens (half the GPU work, still smooth). */
-export const frameloopFor = (active: boolean) => (!active ? "never" : LITE ? "demand" : "always") as "never" | "demand" | "always";
+export const FPS = LOW_END ? 24 : 30;
+/** "idle": the canvas is covered (e.g. by the intro) - keep it warm at a few frames a second. */
+export const frameloopFor = (active: boolean, idle = false) =>
+  (!active ? "never" : LITE || idle ? "demand" : "always") as "never" | "demand" | "always";
