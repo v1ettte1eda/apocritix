@@ -25,7 +25,11 @@ if (typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (po
 function Orbit() {
   const t = useRef(0);
   const p = useRef({ x: 0, y: 0 });
-  useFrame(({ camera }, dt) => {
+  useFrame(({ camera, size }, dt) => {
+    // keep the whole eye in frame on narrow (phone) canvases: back the camera off as the
+    // canvas gets taller than it is wide
+    const aspect = size.width / Math.max(1, size.height);
+    const dist = 5.6 * Math.max(1, 1.3 / aspect);
     t.current += dt * 0.12;
     // ease toward the pointer so the motion feels weighty, never twitchy
     const k = Math.min(1, dt * 2.5);
@@ -33,7 +37,7 @@ function Orbit() {
     p.current.y += (pointer.y - p.current.y) * k;
     const a = -0.95 + Math.sin(t.current) * 0.35 + p.current.x * 0.28;
     const h = 1.6 + Math.sin(t.current * 0.7) * 0.25 - p.current.y * 0.55;
-    camera.position.set(Math.sin(a) * 5.6, h, Math.cos(a) * 5.6);
+    camera.position.set(Math.sin(a) * dist, h * (dist / 5.6), Math.cos(a) * dist);
     camera.lookAt(0, -0.15, 0);
     setCutAmount(1);
   });

@@ -8915,3 +8915,31 @@ button.brand {
   .ticker__track { animation: none; }
   .ticker__set[aria-hidden] { display: none; }
 }
+
+/* Phones: a taller hero so the 3D eye has room, and a smaller wordmark under it */
+@media (max-width: 760px) {
+  .hero__visual,
+  .hero__hud {
+    height: clamp(360px, 52svh, 470px);
+  }
+  .alogo--hero {
+    max-width: 320px;
+  }
+}
+
+/* numbers that count up keep a steady width */
+.statcard__value,
+.calc__num,
+.field__val {
+  font-variant-numeric: tabular-nums;
+}
+/* phones: the calculator hint sits on its own line under the label */
+@media (max-width: 760px) {
+  .field__row .calc__hint {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .field__val {
+    white-space: nowrap;
+  }
+}

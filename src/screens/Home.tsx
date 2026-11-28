@@ -221,7 +221,14 @@ function CountUp({ text }: { text: string }) {
       const tick = (now: number) => {
         const k = Math.min(1, (now - t0) / 1400);
         const ease = 1 - Math.pow(1 - k, 3);
-        setShown(text.replace(/\d+/g, (n) => String(Math.round(Number(n) * ease))));
+        setShown(
+          text.replace(/\d[\d,]*(?:\.\d+)?/g, (n) => {
+            // count the whole number ("33,740", "3.1") and keep its commas and decimals
+            const dec = n.split(".")[1]?.length ?? 0;
+            const v = Number(n.replace(/,/g, "")) * ease;
+            return n.includes(",") ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec);
+          }),
+        );
         if (k < 1) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
