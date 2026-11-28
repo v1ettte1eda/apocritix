@@ -251,7 +251,7 @@ export default function App() {
     if (screen !== "home") return;
     let io: IntersectionObserver | null = null;
     const t = window.setTimeout(() => {
-      const ids = ["sec-problem", "sec-how", "sec-product", "sec-value", "sec-team"];
+      const ids = ["sec-problem", "sec-how", "sec-product", "sec-value", "sec-model", "sec-team"];
       const els = ids.map((i) => document.getElementById(i)).filter(Boolean) as HTMLElement[];
       if (typeof IntersectionObserver === "undefined") return;
       io = new IntersectionObserver(
@@ -490,6 +490,7 @@ export default function App() {
                   ["how", "How it works"],
                   ["product", "Product"],
                   ["value", "For practices"],
+                  ["model", "Business"],
                   ["team", "Team"],
                 ].map(([id, label]) => (
                   <button

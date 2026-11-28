@@ -66,6 +66,103 @@ const PRINCIPLES = [
 ];
 
 
+/** The three things eye care needs next, and where each shows up in the product. */
+const GOALS: { title: string; lede: string; points: string[]; screen: ScreenId; cta: string; icon: string }[] = [
+  {
+    title: "Expand access",
+    lede: "Understanding shouldn't depend on language or on remembering a five-minute talk.",
+    points: [
+      "Take-home pages in 5 languages",
+      "Runs in any browser: phone, tablet or exam-room screen. No app, no new equipment",
+      "Family can open the same page to help with drops and appointments",
+    ],
+    screen: "share",
+    cta: "See a take-home",
+    icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z",
+  },
+  {
+    title: "Modernize the patient experience",
+    lede: "Patients see their own results instead of a printout full of numbers.",
+    points: [
+      "The patient's findings on an interactive 3D eye",
+      "Glaucoma shown stage by stage, with matching vision",
+      "What-if scenarios: treatment followed vs. missed",
+    ],
+    screen: "glaucoma",
+    cta: "See glaucoma in 3D",
+    icon: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  },
+  {
+    title: "Practice and provider efficiency",
+    lede: "A clearer conversation in less chair time, and fewer patients lost between visits.",
+    points: [
+      "A visual explanation in place of a long verbal one",
+      "Questions answered between visits from reviewed content",
+      "A dashboard showing who opened their take-home and who may need a call",
+    ],
+    screen: "practice",
+    cta: "See the dashboard",
+    icon: "M4 20V10 M10 20V4 M16 20v-7 M3 20h18",
+  },
+];
+
+const MARKET = [
+  {
+    value: "4.2M",
+    label: "Americans have glaucoma, and 1.5 million already have vision loss from it",
+    source: "Ehrlich et al., JAMA Ophthalmology, 2024",
+    url: "https://www.healthdata.org/research-analysis/library/prevalence-glaucoma-among-us-adults-2022",
+  },
+  {
+    value: "45,100",
+    label: "optometrists in the U.S., the professionals Apocritix is built for",
+    source: "U.S. Bureau of Labor Statistics, 2025",
+    url: "https://www.bls.gov/ooh/healthcare/optometrists.htm",
+  },
+];
+
+const TIERS = [
+  { who: "Patients", price: "Free", text: "Patients never pay. Their practice sends them their personal take-home page." },
+  {
+    who: "Practices",
+    price: "Monthly subscription per location",
+    text: "Exam-room 3D view, take-homes, the patient assistant and the practice dashboard. Pricing is being set with our first pilot practices.",
+  },
+  {
+    who: "Groups and networks",
+    price: "Multi-location license",
+    text: "For optometry groups, retailers and vision-care networks, with their own branding.",
+  },
+];
+
+const ROADMAP = [
+  {
+    when: "Nov 2026",
+    status: "done",
+    title: "Working product, live",
+    text: "The full prototype at apocritix.com: 3D eye, glaucoma education, what-if scenarios, take-homes in 5 languages and a practice dashboard.",
+  },
+  {
+    when: "Dec 2026",
+    status: "now",
+    title: "Clinical review",
+    text: "Las Vegas optometrists review the content for accuracy and for how it fits a real exam.",
+  },
+  {
+    when: "Winter 2027",
+    status: "next",
+    title: "Patient understanding test",
+    text: "Patients take the take-home's understanding check before and after using Apocritix, so we can measure what changes.",
+  },
+  {
+    when: "Spring 2027",
+    status: "next",
+    title: "First practice pilots",
+    text: "Use with real exam findings in partner practices, after a privacy and security review.",
+  },
+];
+const STATUS_LABEL: Record<string, string> = { done: "Done", now: "In progress", next: "Next" };
+
 /** Reveal [data-reveal] elements as they scroll into view. */
 function useReveal(root: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -405,6 +502,45 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
         </div>
       </section>
 
+      {/* Access, experience, efficiency */}
+      <section id="sec-goals" className="sec" aria-labelledby="goals-h">
+        <p className="eyebrow" data-reveal>
+          Why it matters
+        </p>
+        <h2 id="goals-h" className="sec__title" data-reveal>
+          Better access, a better visit, and a more efficient practice.
+        </h2>
+        <p className="sec__lede" data-reveal>
+          Eye care needs to reach more people, make more sense to patients and save practices time. Apocritix does all three with
+          the findings optometrists already record.
+        </p>
+        <div className="goals">
+          {GOALS.map((g, i) => (
+            <article key={g.title} className="goal spot" data-reveal>
+              <span className="goal__n" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <svg className="goal__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={g.icon} />
+              </svg>
+              <h3>{g.title}</h3>
+              <p className="goal__lede">{g.lede}</p>
+              <ul className="ticks ticks--sm">
+                {g.points.map((pt) => (
+                  <li key={pt}>{pt}</li>
+                ))}
+              </ul>
+              <button id={`goal-${g.screen}`} type="button" className="goal__link" onClick={() => onGo(g.screen)}>
+                {g.cta}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14 M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {/* Practices + safety */}
       <section id="sec-practices" className="sec sec--split" aria-labelledby="prac-h">
         <div>
@@ -450,6 +586,63 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
         <div data-reveal>
           <ValueCalc />
         </div>
+      </section>
+
+      {/* Business model */}
+      <section id="sec-model" className="sec" aria-labelledby="model-h">
+        <p className="eyebrow" data-reveal>
+          Business model
+        </p>
+        <h2 id="model-h" className="sec__title" data-reveal>
+          Free for patients. A subscription for practices.
+        </h2>
+        <div className="model">
+          <div className="model__market">
+            {MARKET.map((m) => (
+              <figure key={m.value} className="statcard spot" data-reveal>
+                <CountUp text={m.value} />
+                <p className="statcard__label">{m.label}</p>
+                <figcaption>
+                  <a href={m.url} target="_blank" rel="noopener noreferrer">
+                    {m.source}
+                  </a>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <ol className="tiers" data-reveal>
+            {TIERS.map((t) => (
+              <li key={t.who} className="tier spot">
+                <p className="tier__who">{t.who}</p>
+                <p className="tier__price">{t.price}</p>
+                <p className="tier__text">{t.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Roadmap */}
+      <section id="sec-road" className="sec" aria-labelledby="road-h">
+        <p className="eyebrow" data-reveal>
+          Where we are
+        </p>
+        <h2 id="road-h" className="sec__title" data-reveal>
+          A working product today. Pilots next.
+        </h2>
+        <ol className="road">
+          {ROADMAP.map((r) => (
+            <li key={r.title} className={`road__step road__step--${r.status}`} data-reveal>
+              <span className="road__dot" aria-hidden="true" />
+              <p className="road__meta">
+                <span className={`road__tag road__tag--${r.status}`}>{STATUS_LABEL[r.status]}</span>
+                {r.when}
+              </p>
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* Team */}

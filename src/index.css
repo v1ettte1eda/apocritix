@@ -8531,3 +8531,297 @@ button.brand {
     display: none;
   }
 }
+
+/* ---- Why it matters: access, experience, efficiency ---- */
+.goals {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.goal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 24px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(95, 216, 255, 0.06), transparent 45%), var(--ink-1);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s;
+}
+.goal:hover {
+  transform: translateY(-3px);
+  border-color: rgba(95, 216, 255, 0.45);
+}
+.goal__n {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-family: var(--font-data);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+}
+.goal__icon {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(95, 216, 255, 0.3);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.goal h3 {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.goal__lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ticks--sm {
+  margin: 6px 0 4px;
+  gap: 9px;
+}
+.ticks--sm li {
+  font-size: 14.5px;
+  padding-left: 26px;
+}
+.ticks--sm li::before {
+  width: 16px;
+  height: 16px;
+}
+.goal__link {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px 2px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 14.5px var(--font-body);
+  cursor: pointer;
+}
+.goal__link svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s;
+}
+.goal__link:hover svg,
+.goal__link:focus-visible svg {
+  transform: translateX(4px);
+}
+
+/* ---- Business model ---- */
+.model {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.model__market {
+  display: grid;
+  gap: 16px;
+}
+.tiers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tier {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 18px;
+  row-gap: 4px;
+  align-content: center;
+  padding: 18px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--ink-1);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--glass-shadow);
+}
+.tier__who {
+  grid-row: span 2;
+  margin: 0;
+  align-self: center;
+  font-family: var(--font-data);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.tier__price {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+.tier__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.tier:first-child .tier__price {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Roadmap ---- */
+.road {
+  position: relative;
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.road::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 30%, var(--line-strong) 45%, var(--line-strong) 100%);
+}
+.road__step {
+  position: relative;
+  padding-top: 30px;
+}
+.road__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--ink-0);
+}
+.road__step--done .road__dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 14px rgba(95, 216, 255, 0.7);
+}
+.road__step--now .road__dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(95, 216, 255, 0.18);
+  animation: roadPulse 2.2s ease-in-out infinite;
+}
+@keyframes roadPulse {
+  50% {
+    box-shadow: 0 0 0 9px rgba(95, 216, 255, 0);
+  }
+}
+.road__meta {
+  margin: 0 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.road__tag {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-strong);
+}
+.road__tag--done {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.road__tag--now {
+  color: var(--accent);
+  border-color: rgba(95, 216, 255, 0.5);
+}
+.road__step h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+.road__step p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+@media (max-width: 960px) {
+  .goals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .model {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .road {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 26px;
+  }
+  .road::before {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .tier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tier__who {
+    grid-row: auto;
+  }
+  .road {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 4px;
+  }
+  .road::before {
+    display: block;
+    top: 8px;
+    bottom: 8px;
+    left: 11px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent) 30%, var(--line-strong) 45%);
+  }
+  .road__step {
+    padding: 0 0 0 34px;
+  }
+}
