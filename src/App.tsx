@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExplorerContext, type ExplorerState } from "./state";
 import { STRUCTURE_BY_ID, type StructureId } from "./data/anatomy";
@@ -63,6 +64,8 @@ function Loading() {
 
 export default function App() {
   const [screen, setScreen] = useState<ScreenId>(readScreen);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
   const [selected, setSelected] = useState<StructureId | null>(null);
   const [hovered, setHovered] = useState<StructureId | null>(null);
   const [cutaway, setCutaway] = useState(false);
@@ -132,15 +135,28 @@ export default function App() {
   );
 
   const go = useCallback((id: ScreenId) => {
-    setScreen(id);
-    setHovered(null);
+    const swap = () => {
+      setScreen(id);
+      setHovered(null);
+      document.querySelector(".main")?.scrollTo?.({ top: 0 });
+      window.scrollTo?.({ top: 0 });
+    };
+    // A soft cross-fade between screens where the browser supports it (Chrome, Edge,
+    // Android, Safari 18+); everywhere else the switch is instant as before.
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (doc.startViewTransition && !reduce && id !== screenRef.current) {
+      try {
+        doc.startViewTransition(() => flushSync(swap));
+      } catch {
+        swap();
+      }
+    } else swap();
     try {
       history.replaceState(null, "", `#${id}`);
     } catch {
       /* hash routing is a convenience only */
     }
-    document.querySelector(".main")?.scrollTo?.({ top: 0 });
-    window.scrollTo?.({ top: 0 });
   }, []);
 
   useEffect(() => {

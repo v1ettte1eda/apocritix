@@ -30,8 +30,12 @@ export const KEEP_FRAME = isTouch;
 export const LITE = isTouch;
 export const TEX_SIZE = LITE ? 1024 : 2048;
 
-/** Decorative canvases run at 30 fps on touch screens (half the GPU work, still smooth). */
-export const FPS = LOW_END ? 24 : 30;
+/**
+ * Frame rates a touch screen steps through (see FpsCap): most phones hold 60 fps,
+ * lower-end ones start at 30, and any phone that falls behind steps down.
+ */
+export const FPS_STEPS = [60, 30, 24];
+export const FPS_START = LOW_END ? 30 : 60;
 /** "idle": the canvas is covered (e.g. by the intro) - keep it warm at a few frames a second. */
 export const frameloopFor = (active: boolean, idle = false) =>
   (!active ? "never" : LITE || idle ? "demand" : "always") as "never" | "demand" | "always";

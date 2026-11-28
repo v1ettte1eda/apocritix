@@ -39,6 +39,16 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
   useEffect(() => {
     if (near) setMounted(true);
   }, [near]);
+  // Build the 3D scene early, while the browser is idle, so scrolling down to it never
+  // stalls on loading and shader setup; it draws one frame and then waits off screen.
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const t = window.setTimeout(() => {
+      if (w.requestIdleCallback) w.requestIdleCallback(() => setMounted(true), { timeout: 2000 });
+      else setMounted(true);
+    }, 2500);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const chapters = CHAPTERS.map((c, i) =>
     i === CHAPTERS.length - 1

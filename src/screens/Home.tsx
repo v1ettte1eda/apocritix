@@ -161,6 +161,19 @@ const ROADMAP = [
     text: "Use with real exam findings in partner practices, after a privacy and security review.",
   },
 ];
+const TICKER = [
+  "Interactive 3D eye",
+  "Optic nerve up close",
+  "Eye-pressure flow",
+  "What-if vision simulator",
+  "Plain-language answers",
+  "Take-home link for family",
+  "Eye-drop reminders",
+  "Visit-to-visit history",
+  "Practice dashboard",
+  "Works on any phone",
+  "No app to install",
+];
 const STATUS_LABEL: Record<string, string> = { done: "Done", now: "In progress", next: "Next" };
 
 /** Reveal [data-reveal] elements as they scroll into view. */
@@ -368,6 +381,19 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
           </ul>
         </div>
       </section>
+
+      {/* What's inside: a slow ticker of the real features (still and wrapped on phones) */}
+      <div className="ticker" aria-label="What's inside">
+        <div className="ticker__track">
+          {[0, 1].map((k) => (
+            <ul key={k} className="ticker__set" aria-hidden={k === 1 || undefined}>
+              {TICKER.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
 
       <Journey onTour={onTour} onExplore={() => onGo("explore")} />
 

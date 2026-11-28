@@ -8825,3 +8825,93 @@ button.brand {
     padding: 0 0 0 34px;
   }
 }
+
+/* ---------- Smoother motion pass ---------- */
+/* screen changes: the old screen fades out quickly while the new one settles in */
+::view-transition-old(root) {
+  animation: vtOut 0.18s ease-in both;
+}
+::view-transition-new(root) {
+  animation: vtIn 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes vtOut {
+  to { opacity: 0; transform: scale(0.99); }
+}
+@keyframes vtIn {
+  from { opacity: 0; transform: scale(1.01); }
+}
+/* section-title underline grows with transform (no layout work) */
+.site--anim .sec__title[data-reveal]::after,
+.site--anim [data-reveal] > .sec__title::after {
+  width: 72px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.site--anim .sec__title[data-reveal].in::after,
+.site--anim [data-reveal].in > .sec__title::after {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}
+
+/* Feature ticker under the hero */
+.ticker {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: linear-gradient(90deg, rgba(95, 216, 255, 0.04), rgba(160, 120, 255, 0.05));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: tickerMove 48s linear infinite;
+}
+.ticker:hover .ticker__track {
+  animation-play-state: paused;
+}
+.ticker__set {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ticker__set li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cfe6f2;
+  white-space: nowrap;
+}
+.ticker__set li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--grad);
+  box-shadow: 0 0 10px rgba(95, 216, 255, 0.7);
+}
+@keyframes tickerMove {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+/* phones: a still, swipeable strip (no endless motion while scrolling) */
+@media (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ticker {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ticker::-webkit-scrollbar { display: none; }
+  .ticker__track { animation: none; }
+  .ticker__set[aria-hidden] { display: none; }
+}

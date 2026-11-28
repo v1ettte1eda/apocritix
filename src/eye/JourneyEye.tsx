@@ -1,5 +1,6 @@
-import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
+import { CANVAS_RESIZE, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
 import FpsCap from "./FpsCap";
+import { useAutoQuality } from "./AutoQuality";
 import { useMemo, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -66,14 +67,16 @@ function Rig({ progress }: { progress: MutableRefObject<number> }) {
 }
 
 export default function JourneyEye({ progress, cdr, active = true }: { progress: MutableRefObject<number>; cdr: number; active?: boolean }) {
+  const q = useAutoQuality();
   const parent = useExplorer();
   const ctx = useMemo(() => ({ ...parent, selected: null, hovered: null, cdr }), [parent, cdr]);
   return (
     <Canvas
       className="journey__canvas"
-      frameloop={frameloopFor(active)}
+      // off screen: "demand" draws the first frame (compiling shaders up front) and then rests
+      frameloop={active ? frameloopFor(true) : "demand"}
       resize={CANVAS_RESIZE}
-      dpr={DECOR_DPR}
+      dpr={q.dpr}
       camera={{ fov: 34, near: 0.02, far: 60, position: [1.2, 0.5, 5.4] }}
       gl={{ antialias: false, powerPreference: "high-performance", localClippingEnabled: true, preserveDrawingBuffer: KEEP_FRAME }}
       onCreated={({ gl }) => {
@@ -98,7 +101,8 @@ export default function JourneyEye({ progress, cdr, active = true }: { progress:
       <HoloPlatform />
       <Dust />
       <Rig progress={progress} />
-      <Finish samples={FX_SAMPLES} />
+      {q.fx && <Finish samples={FX_SAMPLES} />}
+      {q.monitor}
       <FpsCap active={active} />
     </Canvas>
   );

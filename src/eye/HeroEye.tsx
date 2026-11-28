@@ -1,5 +1,6 @@
-import { CANVAS_RESIZE, DECOR_DPR, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
+import { CANVAS_RESIZE, FX_SAMPLES, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
 import FpsCap from "./FpsCap";
+import { useAutoQuality } from "./AutoQuality";
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
@@ -40,12 +41,13 @@ function Orbit() {
 }
 
 export default function HeroEye({ active = true, idle = false }: { active?: boolean; idle?: boolean }) {
+  const q = useAutoQuality();
   return (
     <Canvas
       className="hero-canvas"
       frameloop={frameloopFor(active, idle)}
       resize={CANVAS_RESIZE}
-      dpr={DECOR_DPR}
+      dpr={q.dpr}
       camera={{ fov: 32, near: 0.05, far: 60, position: [-4, 1.6, 4] }}
       gl={{ antialias: false, powerPreference: "high-performance", localClippingEnabled: true, preserveDrawingBuffer: KEEP_FRAME }}
       onCreated={({ gl }) => {
@@ -69,7 +71,8 @@ export default function HeroEye({ active = true, idle = false }: { active?: bool
       <HoloPlatform />
       <Dust />
       <Orbit />
-      <Finish samples={FX_SAMPLES} />
+      {q.fx && <Finish samples={FX_SAMPLES} />}
+      {q.monitor}
       <FpsCap active={active} idle={idle} />
     </Canvas>
   );
