@@ -21,6 +21,12 @@ if (typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (po
   );
 }
 
+/**
+ * Drag-to-spin: grab the eye and throw it. While dragged it follows the pointer; when let
+ * go it keeps turning with the speed it was thrown at and eases to a stop.
+ */
+export const spin = { angle: 0, vel: 0, dragging: false };
+
 /** Slowly orbiting cutaway eye for the website hero; it leans gently toward the mouse. */
 function Orbit() {
   const t = useRef(0);
@@ -31,11 +37,15 @@ function Orbit() {
     const aspect = size.width / Math.max(1, size.height);
     const dist = 5.6 * Math.max(1, 1.3 / aspect);
     t.current += dt * 0.12;
+    if (!spin.dragging) {
+      spin.angle += spin.vel * dt;
+      spin.vel *= Math.exp(-dt * 1.4);
+    }
     // ease toward the pointer so the motion feels weighty, never twitchy
     const k = Math.min(1, dt * 2.5);
     p.current.x += (pointer.x - p.current.x) * k;
     p.current.y += (pointer.y - p.current.y) * k;
-    const a = -0.95 + Math.sin(t.current) * 0.35 + p.current.x * 0.28;
+    const a = -0.95 + Math.sin(t.current) * 0.35 + p.current.x * 0.28 + spin.angle;
     const h = 1.6 + Math.sin(t.current * 0.7) * 0.25 - p.current.y * 0.55;
     camera.position.set(Math.sin(a) * dist, h * (dist / 5.6), Math.cos(a) * dist);
     camera.lookAt(0, -0.15, 0);

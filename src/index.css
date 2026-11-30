@@ -8943,3 +8943,170 @@ button.brand {
     white-space: nowrap;
   }
 }
+
+/* ---------- See beyond the printout: liquid lens reveal ---------- */
+.xray {
+  margin-top: 36px;
+}
+.xray__stage {
+  --lx: 50%;
+  --ly: 52%;
+  --lr: 140px;
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto;
+  aspect-ratio: 1000 / 700;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #f2eee4;
+  cursor: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+.xray__paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6% 9%;
+  color: #2b2a26;
+  font-family: var(--font-data);
+  font-size: clamp(12px, 2.1vw, 21px);
+  line-height: 1.75;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(0, 0, 0, 0.035) 31px 32px),
+    linear-gradient(180deg, #f6f2e8, #ebe5d6);
+}
+.xray__head {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.6em;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.25);
+  padding-bottom: 0.4em;
+}
+.xray__hint {
+  margin-top: 1.2em;
+  font-family: var(--font-body);
+  font-size: 0.62em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a8270;
+}
+.xray__view {
+  position: absolute;
+  inset: 0;
+  background: #04070c;
+  -webkit-mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 72%, rgba(0, 0, 0, 0.55) 86%, transparent 100%);
+  mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 72%, rgba(0, 0, 0, 0.55) 86%, transparent 100%);
+}
+.xray__view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+.xray__tag {
+  position: absolute;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: clamp(10px, 1.4vw, 13px);
+  color: #e8f4ff;
+  background: rgba(6, 12, 24, 0.78);
+  border: 1px solid rgba(95, 216, 255, 0.45);
+  white-space: nowrap;
+}
+.xray__tag b {
+  color: #5fd8ff;
+  margin-right: 4px;
+}
+.xray__tag--cup { left: 50%; top: 46%; transform: translate(-50%, -50%); }
+.xray__tag--rim { left: 8%; bottom: 14%; }
+.xray__tag--note {
+  right: 12px;
+  top: 12px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b9a8ff;
+  border-color: rgba(164, 139, 255, 0.5);
+}
+/* the glass rim of the lens */
+.xray__ring {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  width: calc(var(--lr) * 2);
+  height: calc(var(--lr) * 2);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1.5px rgba(95, 216, 255, 0.55),
+    0 0 30px 4px rgba(95, 216, 255, 0.25),
+    inset 0 0 40px rgba(164, 139, 255, 0.35);
+  transition: opacity 0.4s;
+}
+.xray__stage--full .xray__ring { opacity: 0; }
+.xray__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 880px;
+  margin: 18px auto 0;
+}
+.xray__bar p {
+  color: var(--muted, #9fb3c8);
+  max-width: 560px;
+  min-width: 0;
+}
+.xray__bar b { color: #e8f2fb; }
+@media (max-width: 760px) {
+  .xray__stage { aspect-ratio: 4 / 5; border-radius: 16px; cursor: auto; }
+  .xray__paper { padding: 8% 7%; font-size: 13px; }
+  .xray__bar { flex-direction: column; align-items: stretch; }
+  .xray__tag--rim { left: 5%; bottom: 8%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xray__stage { cursor: auto; }
+}
+
+/* hero eye: grab and throw */
+.hero__visual {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.hero__visual.is-grabbing {
+  cursor: grabbing;
+}
+
+/* Clip-path reveals (desktop; phones show content straight away) */
+.site--anim [data-reveal] > .xray .xray__stage,
+.site--anim .shot[data-reveal],
+.site--anim .vs__card[data-reveal] {
+  clip-path: inset(14% 6% 14% 6% round 28px);
+  transition: clip-path 1.1s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.8s, transform 0.8s;
+}
+.site--anim [data-reveal].in > .xray .xray__stage,
+.site--anim .shot[data-reveal].in,
+.site--anim .vs__card[data-reveal].in {
+  clip-path: inset(0 0 0 0 round 20px);
+}
+.site--anim .sec__title[data-reveal] {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s, transform 0.9s;
+}
+.site--anim .sec__title[data-reveal].in {
+  clip-path: inset(-10% -5% -20% -5%);
+}
+.xray__hint--touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .xray__hint--mouse { display: none; }
+  .xray__hint--touch { display: inline; }
+}

@@ -3,6 +3,7 @@ import { findingsFor, useExam } from "../data/live";
 import ValueCalc from "./ValueCalc";
 import AnimatedLogo from "../ui/AnimatedLogo";
 import Journey from "./Journey";
+import XrayLens from "./XrayLens";
 import type { ScreenId } from "../ui/Screens";
 
 const HeroEye = lazy(() => import("../eye/HeroEye"));
@@ -324,6 +325,53 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
   const heroRef = useRef<HTMLElement>(null);
+  const spinRef = useRef<HTMLDivElement>(null);
+  // drag (or swipe sideways) on the hero eye to spin it; it keeps its momentum when let go
+  useEffect(() => {
+    const el = spinRef.current;
+    if (!el) return;
+    let spin: { angle: number; vel: number; dragging: boolean } | null = null;
+    import("../eye/HeroEye").then((m) => (spin = m.spin));
+    let lastX = 0;
+    let lastT = 0;
+    let id = -1;
+    const down = (e: PointerEvent) => {
+      if (!spin) return;
+      id = e.pointerId;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+      spin.dragging = true;
+      spin.vel = 0;
+      el.classList.add("is-grabbing");
+    };
+    const move = (e: PointerEvent) => {
+      if (!spin || e.pointerId !== id) return;
+      const dx = e.clientX - lastX;
+      const dtm = Math.max(8, e.timeStamp - lastT);
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+      const d = (dx / el.clientWidth) * 4.2;
+      spin.angle -= d;
+      spin.vel = spin.vel * 0.6 + (-d / (dtm / 1000)) * 0.4;
+    };
+    const up = (e: PointerEvent) => {
+      if (!spin || e.pointerId !== id) return;
+      id = -1;
+      el.classList.remove("is-grabbing");
+      spin.dragging = false;
+      spin.vel = Math.max(-9, Math.min(9, spin.vel));
+    };
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, []);
   const [heroOn, setHeroOn] = useState(true);
   useEffect(() => {
     const el = heroRef.current;
@@ -341,7 +389,7 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
     <div className="site" ref={root} onPointerMove={spot}>
       {/* Hero */}
       <section className="hero" ref={heroRef}>
-        <div className="hero__visual" aria-hidden="true">
+        <div className="hero__visual" aria-hidden="true" ref={spinRef}>
           <Suspense fallback={<div className="hero__loading" />}>
             <HeroEye active={heroOn} idle={behindIntro} />
           </Suspense>
@@ -497,6 +545,9 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
               <li>A clear picture of why the drops matter</li>
             </ul>
           </article>
+        </div>
+        <div data-reveal>
+          <XrayLens cdr={cdr?.od} iop={iop?.od} rnfl={rnfl?.od} />
         </div>
       </section>
 
