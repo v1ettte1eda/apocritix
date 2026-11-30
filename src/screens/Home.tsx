@@ -4,7 +4,7 @@ import ValueCalc from "./ValueCalc";
 import AnimatedLogo from "../ui/AnimatedLogo";
 import Journey from "./Journey";
 import XrayLens from "./XrayLens";
-import { useDecode, useMagnets, useScrollMotion } from "./useMotion";
+import { useDecode, useMagnets, useScrollMotion, useTilt } from "./useMotion";
 import type { ScreenId } from "../ui/Screens";
 
 const HeroEye = lazy(() => import("../eye/HeroEye"));
@@ -353,6 +353,7 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
   useScrollMotion(root);
   useMagnets(root);
   useDecode(root);
+  useTilt(root);
   const heroRef = useRef<HTMLElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
   // drag (or swipe sideways) on the hero eye to spin it; it keeps its momentum when let go

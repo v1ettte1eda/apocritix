@@ -129,3 +129,52 @@ export function useDecode(root: React.RefObject<HTMLDivElement | null>) {
     };
   }, [root]);
 }
+
+/** Cards tilt toward the cursor in 3D (mouse only), with a soft glare that follows it. */
+export function useTilt(root: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const site = root.current;
+    if (!site || reduced() || !finePointer()) return;
+    const SEL = ".featcard, .stepcard, .statcard, .goal, .tier";
+    let cur: HTMLElement | null = null;
+    let frame = 0;
+    let ev: PointerEvent | null = null;
+    const apply = () => {
+      frame = 0;
+      if (!cur || !ev) return;
+      const b = cur.getBoundingClientRect();
+      const x = (ev.clientX - b.left) / b.width - 0.5;
+      const y = (ev.clientY - b.top) / b.height - 0.5;
+      cur.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateZ(0)`;
+      cur.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(1)}%`);
+      cur.style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(1)}%`);
+    };
+    const release = (el: HTMLElement) => {
+      el.classList.remove("is-tilting");
+      el.style.transform = "";
+    };
+    const move = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(SEL) ?? null;
+      if (el !== cur) {
+        if (cur) release(cur);
+        cur = el;
+        // only once its reveal has finished, so the two never fight
+        if (cur && (cur.classList.contains("in") || !cur.hasAttribute("data-reveal"))) cur.classList.add("is-tilting");
+        else cur = null;
+      }
+      ev = e;
+      if (cur && !frame) frame = requestAnimationFrame(apply);
+    };
+    const leave = () => {
+      if (cur) release(cur);
+      cur = null;
+    };
+    site.addEventListener("pointermove", move, { passive: true });
+    site.addEventListener("pointerleave", leave);
+    return () => {
+      site.removeEventListener("pointermove", move);
+      site.removeEventListener("pointerleave", leave);
+      cancelAnimationFrame(frame);
+    };
+  }, [root]);
+}

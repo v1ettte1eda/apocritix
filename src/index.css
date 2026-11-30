@@ -9518,3 +9518,17 @@ button.brand {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
 }
+
+/* 3D card tilt (mouse only; set from script) */
+.featcard, .stepcard, .statcard, .goal, .tier {
+  transform-style: preserve-3d;
+}
+.site--anim .is-tilting,
+.is-tilting {
+  transition: transform 0.12s ease-out, border-color 0.3s, box-shadow 0.3s !important;
+  transition-delay: 0s !important;
+  will-change: transform;
+}
+.is-tilting {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(95, 216, 255, 0.25);
+}
