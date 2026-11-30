@@ -221,8 +221,8 @@ function CountUp({ text }: { text: string }) {
     if (!el || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es[es.length - 1].isIntersecting) return;
       io.disconnect();
       const t0 = performance.now();
       const tick = (now: number) => {
@@ -376,7 +376,7 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
   useEffect(() => {
     const el = heroRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setHeroOn(e.isIntersecting));
+    const io = new IntersectionObserver((es) => setHeroOn(es[es.length - 1].isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);

@@ -32,7 +32,7 @@ export default function Journey({ onTour, onExplore }: { onTour: () => void; onE
   useEffect(() => {
     const el = sec.current;
     if (!el || typeof IntersectionObserver === "undefined") return setNear(true);
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "300px 0px" });
+    const io = new IntersectionObserver((es) => setNear(es[es.length - 1].isIntersecting), { rootMargin: "300px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
