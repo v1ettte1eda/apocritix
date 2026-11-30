@@ -126,7 +126,7 @@ const TIERS = [
   {
     who: "Practices",
     price: "Monthly subscription per location",
-    text: "Exam-room 3D view, take-homes, the patient assistant and the practice dashboard. Pricing is being set with our first pilot practices.",
+    text: "Exam-room 3D view, take-homes, the patient assistant and the practice dashboard. Pricing will be set with our first pilot practices.",
   },
   {
     who: "Groups and networks",
@@ -145,8 +145,14 @@ const ROADMAP = [
   {
     when: "Dec 2026",
     status: "now",
+    title: "VSP Vision Innovation Challenge",
+    text: "Applying to bring Apocritix to optometrists through the 2027 accelerator.",
+  },
+  {
+    when: "Winter 2027",
+    status: "next",
     title: "Clinical review",
-    text: "Las Vegas optometrists review the content for accuracy and for how it fits a real exam.",
+    text: "Optometrists review the content for accuracy and for how it fits a real exam.",
   },
   {
     when: "Winter 2027",
@@ -588,7 +594,7 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
             <li>Designed to make the glaucoma conversation shorter and clearer.</li>
             <li>A take-home page keeps patients engaged between visits.</li>
             <li>Browser-based: works on the exam-room screen, a tablet or a phone.</li>
-            <li>Practice subscription model, with pricing being validated with optometrists now.</li>
+            <li>Practice subscription model, with pricing to be set with our first pilot practices.</li>
           </ul>
         </div>
         <div>
@@ -727,8 +733,8 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
             </span>
             <div>
               <h3>Clinical advisors</h3>
-              <p className="person__role">Joining now</p>
-              <p>We're working with Las Vegas optometrists to review content and test the product with patients.</p>
+              <p className="person__role">Open seat</p>
+              <p>We're looking for optometrists to review content and test the product with patients. Interested? Email us below.</p>
             </div>
           </article>
         </div>

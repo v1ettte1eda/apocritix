@@ -69,7 +69,7 @@ export default function ValueCalc() {
         </div>
         <p className="calc__fine">
           Illustrative arithmetic on your own estimates, assuming about {VISITS_PER_YEAR} glaucoma visits per patient per year. Not a
-          measured or promised result; we're validating these numbers with optometrists now.
+          measured or promised result; we'll validate these numbers with optometrists in our first pilots.
         </p>
       </div>
     </div>
