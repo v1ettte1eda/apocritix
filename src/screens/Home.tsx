@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as RPointerEvent, Fragment } from "react";
 import { findingsFor, useExam } from "../data/live";
 import ValueCalc from "./ValueCalc";
 import AnimatedLogo from "../ui/AnimatedLogo";
 import Journey from "./Journey";
 import XrayLens from "./XrayLens";
+import { useDecode, useMagnets, useScrollMotion } from "./useMotion";
 import type { ScreenId } from "../ui/Screens";
 
 const HeroEye = lazy(() => import("../eye/HeroEye"));
@@ -212,6 +213,31 @@ function useReveal(root: React.RefObject<HTMLDivElement | null>) {
   }, [root]);
 }
 
+/** A headline line whose words rise into place one after another (screen readers get the plain text). */
+function Words({ text, className, start = 0 }: { text: string; className: string; start?: number }) {
+  return (
+    <span className={className} aria-label={text} style={{ ["--n" as string]: text.split(" ").length }}>
+      {text.split(" ").map((w, i, all) => (
+        <Fragment key={i}>
+          <span className="word" aria-hidden="true">
+            <span
+              className="word__in"
+              style={{
+                animationDelay: `${0.12 + (start + i) * 0.075}s`,
+                // one gradient across the whole line, even though each word moves on its own
+                backgroundPosition: `${all.length > 1 ? (i / (all.length - 1)) * 100 : 0}% 50%`,
+              }}
+            >
+              {w}
+            </span>
+          </span>
+          {i < all.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 /** Counts the numbers inside a stat ("40–80%") up from zero once visible. */
 function CountUp({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -324,6 +350,9 @@ function Icon({ d }: { d: string }) {
 export default function Home({ onTour, onGo, behindIntro = false }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
+  useScrollMotion(root);
+  useMagnets(root);
+  useDecode(root);
   const heroRef = useRef<HTMLElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
   // drag (or swipe sideways) on the hero eye to spin it; it keeps its momentum when let go
@@ -417,21 +446,21 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
           <AnimatedLogo className="alogo--hero" />
           <p className="eyebrow">Patient education for eye care</p>
           <h1 className="hero__title">
-            <span className="hero__line">See your diagnosis.</span>
-            <span className="hero__line hero__line--grad">Understand your eyes.</span>
+            <Words className="hero__line" text="See your diagnosis." start={0} />
+            <Words className="hero__line hero__line--grad" text="Understand your eyes." start={3} />
           </h1>
           <p className="hero__lede">
             {NAME} turns a patient's exam results into an interactive 3D experience they explore in the exam room and at home, so
             people with glaucoma understand what's happening and why treatment matters.
           </p>
           <div className="hero__cta">
-            <button id="home-tour" type="button" className="btn btn--lg" onClick={onTour}>
+            <button id="home-tour" type="button" className="btn btn--lg magnet" onClick={onTour}>
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M4 2.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z" />
               </svg>
               Watch the guided demo
             </button>
-            <button id="home-app" type="button" className="btn btn--ghost btn--lg" onClick={() => onGo("overview")}>
+            <button id="home-app" type="button" className="btn btn--ghost btn--lg magnet" onClick={() => onGo("overview")}>
               Explore the app
             </button>
           </div>
@@ -560,6 +589,9 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
           From exam to understanding, in four steps.
         </h2>
         <ol className="steps4">
+          <li className="steps4__track" aria-hidden="true">
+            <span className="steps4__fill" />
+          </li>
           {STEPS.map((s, i) => (
             <li key={s.title} className="stepcard spot" data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
               <span className="stepcard__n">{String(i + 1).padStart(2, "0")}</span>
@@ -798,7 +830,7 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
         </h2>
         <p>Take the two-minute guided demo, or try every screen yourself with a fictional patient.</p>
         <div className="hero__cta">
-          <button id="cta-tour" type="button" className="btn btn--lg" onClick={onTour}>
+          <button id="cta-tour" type="button" className="btn btn--lg magnet" onClick={onTour}>
             Watch the guided demo
           </button>
           <button id="cta-app" type="button" className="btn btn--ghost btn--lg" onClick={() => onGo("explore")}>

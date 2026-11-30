@@ -1,6 +1,7 @@
 import { CANVAS_RESIZE, FX_SAMPLES, GL_ANTIALIAS, KEEP_FRAME, frameloopFor } from "./canvasPrefs";
 import FpsCap from "./FpsCap";
 import { useAutoQuality } from "./AutoQuality";
+import { heroScroll } from "../screens/useMotion";
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
@@ -35,7 +36,9 @@ function Orbit() {
     // keep the whole eye in frame on narrow (phone) canvases: back the camera off as the
     // canvas gets taller than it is wide
     const aspect = size.width / Math.max(1, size.height);
-    const dist = 5.6 * Math.max(1, 1.3 / aspect);
+    // scrolling down the page turns the eye and draws it a little closer
+    const sp = heroScroll.p;
+    const dist = 5.6 * Math.max(1, 1.3 / aspect) * (1 - sp * 0.22);
     t.current += dt * 0.12;
     if (!spin.dragging) {
       spin.angle += spin.vel * dt;
@@ -45,7 +48,7 @@ function Orbit() {
     const k = Math.min(1, dt * 2.5);
     p.current.x += (pointer.x - p.current.x) * k;
     p.current.y += (pointer.y - p.current.y) * k;
-    const a = -0.95 + Math.sin(t.current) * 0.35 + p.current.x * 0.28 + spin.angle;
+    const a = -0.95 + Math.sin(t.current) * 0.35 + p.current.x * 0.28 + spin.angle + sp * 1.1;
     const h = 1.6 + Math.sin(t.current * 0.7) * 0.25 - p.current.y * 0.55;
     camera.position.set(Math.sin(a) * dist, h * (dist / 5.6), Math.cos(a) * dist);
     camera.lookAt(0, -0.15, 0);

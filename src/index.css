@@ -9388,3 +9388,133 @@ button.brand {
   .xray__paper { font-size: 10.5px; }
   .xray__head { font-size: 9.5px; }
 }
+
+/* ---------- Motion pass 3 ---------- */
+/* Hero headline: each word rises out of its own mask */
+.hero__title .hero__line {
+  animation: none;
+}
+.hero__title .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.02em 0.1em;
+  margin-bottom: -0.1em;
+}
+.hero__title .word__in {
+  display: inline-block;
+  animation: wordUp 1s cubic-bezier(0.2, 0.75, 0.15, 1) both;
+}
+@keyframes wordUp {
+  from { transform: translate3d(0, 108%, 0) rotate(4deg); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+.hero__title .hero__line--grad {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+}
+.hero__title .hero__line--grad .word__in {
+  background-image: var(--grad);
+  background-size: calc(var(--n, 3) * 100%) 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero copy drifts up as you scroll away (set from script) */
+.hero__copy {
+  will-change: transform, opacity;
+}
+
+/* Magnetic buttons ease back when the cursor leaves */
+.magnet {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s, background 0.3s;
+}
+
+/* "How it works": a line draws across the steps as you scroll, lighting each one */
+.steps4 {
+  position: relative;
+  --draw: 0;
+}
+.steps4__track {
+  display: none;
+}
+@media (min-width: 961px) {
+  .steps4__track {
+    display: block;
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: 36px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 2px;
+    z-index: 2;
+    pointer-events: none;
+    list-style: none;
+  }
+  .steps4__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--grad);
+    box-shadow: 0 0 12px rgba(95, 216, 255, 0.6);
+    transform-origin: left center;
+    transform: scaleX(var(--draw));
+    will-change: transform;
+  }
+  .stepcard:not(:last-child)::after {
+    display: none;
+  }
+}
+.stepcard {
+  transition: border-color 0.5s, box-shadow 0.5s, opacity 0.8s, transform 0.8s, clip-path 1.1s;
+}
+.stepcard__n {
+  display: inline-block;
+  transition: color 0.4s, text-shadow 0.4s, transform 0.4s;
+}
+.stepcard.is-lit {
+  border-color: rgba(95, 216, 255, 0.45);
+  box-shadow: var(--glass-shadow), 0 0 32px rgba(95, 216, 255, 0.12);
+}
+.stepcard.is-lit .stepcard__n {
+  color: #fff;
+  text-shadow: 0 0 12px rgba(95, 216, 255, 0.9);
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__title .word__in { animation: none; }
+  .stepcard .stepcard__n { transform: none; }
+}
+/* the generic title-span gradient must not apply to the word wrappers */
+.hero__title .word,
+.hero__title .word__in {
+  display: inline-block;
+  filter: none;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+}
+.hero__title .hero__line:not(.hero__line--grad) .word__in { color: #fff; }
+.hero__title .hero__line--grad { filter: drop-shadow(0 0 24px rgba(95, 216, 255, 0.25)); }
+.hero__title .hero__line--grad .word__in {
+  background-image: var(--grad);
+  background-size: calc(var(--n, 3) * 100%) 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* step line sits in the gap above the cards, not through the numbers */
+@media (min-width: 961px) {
+  .steps4__track { top: -12px; left: 0; right: 0; }
+}
+/* softer scan sweep: faint, with faded ends so it never shows a hard edge */
+.hero__visual::before {
+  background: linear-gradient(180deg, transparent, rgba(95, 216, 255, 0.04) 60%, rgba(170, 236, 255, 0.16) 97%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
