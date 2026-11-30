@@ -388,7 +388,7 @@ export default function Home({ onTour, onGo, behindIntro = false }: Props) {
   return (
     <div className="site" ref={root} onPointerMove={spot}>
       {/* Hero */}
-      <section className="hero" ref={heroRef}>
+      <section className={heroOn ? "hero" : "hero hero--off"} ref={heroRef}>
         <div className="hero__visual" aria-hidden="true" ref={spinRef}>
           <Suspense fallback={<div className="hero__loading" />}>
             <HeroEye active={heroOn} idle={behindIntro} />

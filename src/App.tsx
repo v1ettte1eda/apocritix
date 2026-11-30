@@ -213,9 +213,9 @@ export default function App() {
     const onMove = (e: PointerEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
+        // moved with transform, so the GPU slides it without repainting the page
         const g = document.querySelector<HTMLElement>(".cursorglow");
-        g?.style.setProperty("--mx", `${e.clientX}px`);
-        g?.style.setProperty("--my", `${e.clientY}px`);
+        if (g) g.style.transform = `translate3d(${e.clientX - 420}px, ${e.clientY - 420}px, 0)`;
       });
     };
     window.addEventListener("pointermove", onMove, { passive: true });

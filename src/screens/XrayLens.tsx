@@ -2,37 +2,66 @@ import { useEffect, useRef, useState } from "react";
 import disc from "../assets/optic-disc.webp";
 
 /**
- * "See beyond the printout": the exam printout sits on top, and a soft, liquid lens that
- * follows the cursor (or a finger) reveals what those numbers look like on the optic nerve.
- * When nobody is pointing at it, the lens drifts on its own so the effect is visible on phones.
- * It only animates while on screen.
+ * "See beyond the printout": the exam printout sits on top, and a glass lens that follows
+ * the cursor (or a finger) reveals what those numbers look like on the optic nerve. When
+ * nobody is pointing at it, the lens drifts on its own so the effect shows on phones too.
+ *
+ * Performance: the lens is a round window that slides with `transform`, and the picture
+ * inside it slides the opposite way, so the GPU only moves two layers each frame; nothing
+ * is repainted. It animates only while on screen.
  */
+function Picture({ cdr }: { cdr?: string }) {
+  return (
+    <>
+      <img src={disc} alt="" loading="lazy" decoding="async" draggable={false} />
+      <span className="xray__tag xray__tag--cup">
+        <b>The cup</b> {cdr} of the disc
+      </span>
+      <span className="xray__tag xray__tag--rim">
+        <b>Nerve rim</b> thinning, where vision is carried
+      </span>
+      <span className="xray__tag xray__tag--note">Educational illustration</span>
+    </>
+  );
+}
+
 export default function XrayLens({ cdr, iop, rnfl }: { cdr?: string; iop?: string; rnfl?: string }) {
   const stage = useRef<HTMLDivElement>(null);
+  const lens = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
-  const fullRef = useRef(full);
-  fullRef.current = full;
 
   useEffect(() => {
     const el = stage.current;
-    if (!el) return;
+    const ln = lens.current;
+    const inn = inner.current;
+    if (!el || !ln || !inn) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    // lens state in 0…1 stage coordinates
-    const pos = { x: 0.5, y: 0.52 };
+    const pos = { x: 0.5, y: 0.5 };
     const vel = { x: 0, y: 0 };
-    const target = { x: 0.5, y: 0.52 };
-    let r = 0.2; // radius as a fraction of the stage width
+    const target = { x: 0.5, y: 0.5 };
+    let W = el.clientWidth;
+    let H = el.clientHeight;
+    let R = 0;
     let lastUser = -1e9;
     let visible = false;
     let raf = 0;
     let last = 0;
-    let t0 = performance.now();
+    const t0 = performance.now();
 
-    const set = () => {
-      const w = el.clientWidth;
-      el.style.setProperty("--lx", `${(pos.x * 100).toFixed(2)}%`);
-      el.style.setProperty("--ly", `${(pos.y * 100).toFixed(2)}%`);
-      el.style.setProperty("--lr", `${Math.round(r * w)}px`);
+    const measure = () => {
+      W = el.clientWidth;
+      H = el.clientHeight;
+      R = Math.round(Math.min(W, H) * 0.26);
+      ln.style.width = ln.style.height = `${R * 2}px`;
+      inn.style.width = `${W}px`;
+      inn.style.height = `${H}px`;
+    };
+    const place = () => {
+      const x = Math.round(pos.x * W - R);
+      const y = Math.round(pos.y * H - R);
+      ln.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      inn.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
     };
 
     const frame = (now: number) => {
@@ -43,43 +72,48 @@ export default function XrayLens({ cdr, iop, rnfl }: { cdr?: string; iop?: strin
       if (now - lastUser > 2600) {
         // idle: drift over the disc in a slow figure-eight
         const t = (now - t0) / 1000;
-        target.x = 0.5 + Math.sin(t * 0.55) * 0.22;
-        target.y = 0.52 + Math.sin(t * 1.1) * 0.13;
+        target.x = 0.5 + Math.sin(t * 0.55) * 0.2;
+        target.y = 0.5 + Math.sin(t * 1.1) * 0.12;
       }
-      // spring toward the target: a little lag and overshoot reads as "liquid"
+      // a spring toward the target: a little lag and overshoot reads as "liquid"
       const k = 70;
       const d = 11;
       vel.x += ((target.x - pos.x) * k - vel.x * d) * dt;
       vel.y += ((target.y - pos.y) * k - vel.y * d) * dt;
       pos.x += vel.x * dt;
       pos.y += vel.y * dt;
-      const speed = Math.hypot(vel.x, vel.y);
-      const goal = fullRef.current ? 1.2 : 0.19 + Math.min(0.05, speed * 0.05);
-      r += (goal - r) * Math.min(1, dt * (fullRef.current ? 5 : 8));
-      set();
+      place();
       raf = requestAnimationFrame(frame);
     };
     const kick = () => {
-      if (!raf && visible) {
+      if (!raf && visible && !reduce) {
         last = 0;
         raf = requestAnimationFrame(frame);
       }
     };
-
     const move = (e: PointerEvent) => {
       const b = el.getBoundingClientRect();
       target.x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
       target.y = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height));
       lastUser = performance.now();
+      if (reduce) {
+        pos.x = target.x;
+        pos.y = target.y;
+        place();
+      }
       kick();
     };
     const leave = () => {
-      lastUser = performance.now() - 1800; // resume drifting soon after
-      t0 = performance.now() - 1000 * Math.asin(Math.max(-1, Math.min(1, (pos.x - 0.5) / 0.22))) / 0.55;
+      lastUser = performance.now() - 1800; // start drifting again shortly
     };
 
-    set();
-    if (reduce) return;
+    measure();
+    place();
+    const ro = new ResizeObserver(() => {
+      measure();
+      place();
+    });
+    ro.observe(el);
     el.addEventListener("pointermove", move, { passive: true });
     el.addEventListener("pointerdown", move, { passive: true });
     el.addEventListener("pointerleave", leave);
@@ -89,6 +123,7 @@ export default function XrayLens({ cdr, iop, rnfl }: { cdr?: string; iop?: strin
     });
     io.observe(el);
     return () => {
+      ro.disconnect();
       io.disconnect();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerdown", move);
@@ -96,14 +131,6 @@ export default function XrayLens({ cdr, iop, rnfl }: { cdr?: string; iop?: strin
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
-
-  // reduced motion: the button still reveals everything, without the lens animation
-  useEffect(() => {
-    const el = stage.current;
-    if (el && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      el.style.setProperty("--lr", full ? "200%" : "22%");
-    }
-  }, [full]);
 
   return (
     <div className="xray">
@@ -122,18 +149,16 @@ export default function XrayLens({ cdr, iop, rnfl }: { cdr?: string; iop?: strin
             <span className="xray__hint--touch">Touch the printout to see beyond it</span>
           </p>
         </div>
-        {/* what those numbers mean, revealed by the lens */}
-        <div className="xray__view" aria-hidden={!full || undefined}>
-          <img src={disc} alt="Illustration of an optic nerve with an enlarged cup" loading="lazy" decoding="async" />
-          <span className="xray__tag xray__tag--cup">
-            <b>The cup</b> {cdr} of the disc
-          </span>
-          <span className="xray__tag xray__tag--rim">
-            <b>Nerve rim</b> thinning, where vision is carried
-          </span>
-          <span className="xray__tag xray__tag--note">Educational illustration</span>
+        {/* the lens: a round window onto the picture */}
+        <div className="xray__lens" ref={lens} aria-hidden="true">
+          <div className="xray__inner" ref={inner}>
+            <Picture cdr={cdr} />
+          </div>
         </div>
-        <div className="xray__ring" aria-hidden="true" />
+        {/* "Reveal it all": the whole picture fades in */}
+        <div className="xray__view" aria-hidden={!full || undefined} role="img" aria-label="Illustration of an optic nerve with an enlarged cup">
+          <Picture cdr={cdr} />
+        </div>
       </div>
       <div className="xray__bar">
         <p>
